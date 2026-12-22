@@ -3,7 +3,7 @@
    1 Type: SF Pro, lighter weights. Everything Regular (400), 34 pt display title Light (300), clock Semibold.
    2 Header bar: rows closer together, 9 pt clear above the progress line, bar 7 pt shorter.
    3 Progress line: brand dark green on a pale green track.
-   4 Store view: hint sentence removed, blurred band kept.
+   4 Store view: hint sentence removed. No blurred band on screens without a bottom button.
    5 At-home trip view: same tick circles as the store view.
    6 Live dot: progress-line green, pulsing.
    ========================================================================== */
@@ -55,13 +55,11 @@
 .hdr-bar .progress-track { height: 4px; background: rgba(0,99,65,.16); }
 .progress-track__fill, .hdr-bar .progress-track__fill { background: #006341; }
 
-/* store view: empty blurred band where the hint sentence was */
-.shopping-hint { height: 76px; padding: 0; }
 
 /* read-only tick circle on the at-home trip view */
 .pickup--static { display: grid; place-items: center; flex: none; cursor: default; }
 
-/* the same soft band sits behind the bottom button on every list screen */
+/* soft fade behind the bottom button, only on screens that have the button */
 .algo-screen:has(.shopping-list) .bottom-action::before {
   top: -36px;
   background: linear-gradient(180deg, rgba(242,242,247,0), rgba(242,242,247,.97) 46px);

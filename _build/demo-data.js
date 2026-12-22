@@ -88,15 +88,9 @@ try {
   const baseRender = render;
   render = function (keepScroll = false) {
     baseRender(keepScroll);
-    /* client, 23 Dec 2026: no hint sentence in the store view; the blurred band at the bottom stays */
-    canvas.querySelectorAll(".shopping-hint").forEach(el => { el.textContent = ""; el.setAttribute("aria-hidden", "true"); });
-    /* list screens with no bottom button get the same empty blurred band */
-    canvas.querySelectorAll(".shopping-list").forEach(list => {
-      const screen = list.closest(".algo-screen") || list.parentElement;
-      if (!screen || screen.querySelector(".bottom-action, .shopping-hint, .sheet, .scrim")) return;
-      const band = document.createElement("div"); band.className = "shopping-hint"; band.setAttribute("aria-hidden", "true");
-      screen.appendChild(band);
-    });
+    /* client, 23 Dec 2026: no hint sentence in the store view, and no blurred band where there is no
+       bottom button. The fade stays only behind the "Follow on Lock Screen" button. */
+    canvas.querySelectorAll(".shopping-hint").forEach(el => el.remove());
     if (!keepScroll) demoScroll();
   };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(demoScroll);

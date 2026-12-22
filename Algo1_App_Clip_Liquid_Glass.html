@@ -1322,7 +1322,7 @@ html, body { line-height: 22px; }
    1 Type: SF Pro, lighter weights. Everything Regular (400), 34 pt display title Light (300), clock Semibold.
    2 Header bar: rows closer together, 9 pt clear above the progress line, bar 7 pt shorter.
    3 Progress line: brand dark green on a pale green track.
-   4 Store view: hint sentence removed, blurred band kept.
+   4 Store view: hint sentence removed. No blurred band on screens without a bottom button.
    5 At-home trip view: same tick circles as the store view.
    6 Live dot: progress-line green, pulsing.
    ========================================================================== */
@@ -1374,13 +1374,11 @@ html, body { line-height: 22px; }
 .hdr-bar .progress-track { height: 4px; background: rgba(0,99,65,.16); }
 .progress-track__fill, .hdr-bar .progress-track__fill { background: #006341; }
 
-/* store view: empty blurred band where the hint sentence was */
-.shopping-hint { height: 76px; padding: 0; }
 
 /* read-only tick circle on the at-home trip view */
 .pickup--static { display: grid; place-items: center; flex: none; cursor: default; }
 
-/* the same soft band sits behind the bottom button on every list screen */
+/* soft fade behind the bottom button, only on screens that have the button */
 .algo-screen:has(.shopping-list) .bottom-action::before {
   top: -36px;
   background: linear-gradient(180deg, rgba(242,242,247,0), rgba(242,242,247,.97) 46px);
@@ -1750,15 +1748,9 @@ try {
   const baseRender = render;
   render = function (keepScroll = false) {
     baseRender(keepScroll);
-    /* client, 23 Dec 2026: no hint sentence in the store view; the blurred band at the bottom stays */
-    canvas.querySelectorAll(".shopping-hint").forEach(el => { el.textContent = ""; el.setAttribute("aria-hidden", "true"); });
-    /* list screens with no bottom button get the same empty blurred band */
-    canvas.querySelectorAll(".shopping-list").forEach(list => {
-      const screen = list.closest(".algo-screen") || list.parentElement;
-      if (!screen || screen.querySelector(".bottom-action, .shopping-hint, .sheet, .scrim")) return;
-      const band = document.createElement("div"); band.className = "shopping-hint"; band.setAttribute("aria-hidden", "true");
-      screen.appendChild(band);
-    });
+    /* client, 23 Dec 2026: no hint sentence in the store view, and no blurred band where there is no
+       bottom button. The fade stays only behind the "Follow on Lock Screen" button. */
+    canvas.querySelectorAll(".shopping-hint").forEach(el => el.remove());
     if (!keepScroll) demoScroll();
   };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(demoScroll);
