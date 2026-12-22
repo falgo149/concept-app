@@ -6,6 +6,7 @@
    4 Store view: hint sentence removed. No blurred band on screens without a bottom button.
    5 At-home trip view: same tick circles as the store view.
    6 Live dot: progress-line green, pulsing.
+   7 Search tiles: one zoom chip and outline, glass "Added" pill, glass quantity capsule.
    ========================================================================== */
 :root {
   --w-title: 400;    /* was 700 */
@@ -70,3 +71,61 @@
 /* lock widget on clear glass: white progress and white live dot, since dark green would vanish on the wallpaper */
 .lock-screen .progress-track__fill { background: #FFFFFF; }
 .lock-screen .live-header__indicator::before, .lock-screen .live-header__indicator::after { background: #FFFFFF; }
+
+/* ---------- search tiles (10, 10B) ----------
+   The product photos have a tile outline and a zoom chip drawn into them, at slightly different spots.
+   Each photo is zoomed just past its drawn outline, the two high ones are lined up, and one outline
+   and one chip are drawn on top so every tile matches. */
+.search-tile__well { border-radius: 14px; background: #FFFFFF; }
+.search-tile__well.generic { box-shadow: none; }
+.search-tile__well:not(.generic) .search-tile__image { transform: scale(1.08); }
+.search-tile__well:has([data-id="pasta5"]) .search-tile__image,
+.search-tile__well:has([data-id="pasta7"]) .search-tile__image { transform: translateY(2.9%) scale(1.08); }
+.search-tile__well:not(.generic)::before {
+  content: "";
+  position: absolute; left: 0; top: 0; z-index: 1;
+  width: 35.5%; height: 27.5%;
+  border-radius: 0 0 14px 0;
+  background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23006341' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='8.6' cy='8.6' r='5.4'/%3E%3Cpath d='m12.8 12.8 4.2 4.2'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  box-shadow: 0 0 0 1px #E4E4E4;
+  pointer-events: none;
+}
+.search-tile__well::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #E4E4E4;
+  pointer-events: none;
+}
+.search-tile.selected .search-tile__well { box-shadow: none; }
+.search-tile.selected .search-tile__well::after { box-shadow: inset 0 0 0 2px #006341; }
+
+/* "Added" is a green glass pill, not a ribbon across the photo */
+.search-tile__added {
+  left: auto; right: 6px; top: 6px;
+  height: 24px;
+  padding: 0 9px;
+  transform: none;
+  border-radius: 999px;
+  background: rgba(0,99,65,.80);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.26), inset 0 1px 0 rgba(255,255,255,.42), 0 4px 10px rgba(0,60,40,.18);
+  color: #FFFFFF;
+  font-size: 13px; font-weight: 400; line-height: 24px; letter-spacing: 0;
+  text-transform: lowercase;
+}
+.search-tile__added::first-letter { text-transform: uppercase; }
+
+/* quantity control floats over the photo as a light glass capsule */
+.tally {
+  left: 5px; right: 5px; bottom: 5px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.66);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.65), inset 0 1px 0 rgba(255,255,255,.85), 0 4px 14px rgba(0,0,0,.14);
+}
+.tally button { flex: 1; width: auto; height: 44px; margin: -5px 0; color: #13131B; }
+.tally span { min-width: 20px; height: 20px; border-radius: 0; background: none; color: #13131B; font-size: 15px; font-weight: 400; line-height: 20px; }
