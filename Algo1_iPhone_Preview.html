@@ -56,8 +56,16 @@
   .nav button:hover { background:rgba(255,255,255,.16); }
   .nav button:disabled { opacity:.35; cursor:default; }
   .seg { display:flex; gap:4px; padding:4px; border-radius:12px; background:rgba(255,255,255,.08); margin:0 0 22px; }
-  .seg button { flex:1; height:34px; border:0; border-radius:9px; background:transparent; color:#c9d6d0; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .seg button { flex:1; height:34px; padding:0 4px; border:0; border-radius:9px; background:transparent; color:#c9d6d0; font:inherit; font-size:12.5px; font-weight:600; white-space:nowrap; cursor:pointer; }
   .seg button[aria-pressed="true"] { background:#fff; color:#0b1f17; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.08); margin:0 0 22px; }
+  .toggle-row__title { display:block; font-size:13px; font-weight:600; color:#e6efea; }
+  .toggle-row__note { display:block; font-size:12px; color:#8fa89d; margin-top:2px; line-height:1.4; }
+  .switch { flex:none; width:46px; height:28px; padding:0; border:0; border-radius:999px; background:rgba(255,255,255,.22); position:relative; cursor:pointer; transition:background .2s; }
+  .switch::after { content:""; position:absolute; left:2px; top:2px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .2s; }
+  .switch[aria-checked="true"] { background:#26D367; }
+  .switch[aria-checked="true"]::after { transform:translateX(18px); }
+  .switch:disabled { opacity:.4; cursor:default; }
   .hint { font-size:12px; color:#8fa89d; line-height:1.5; margin:16px 0 0; }
   kbd { font:inherit; font-size:11px; padding:1px 5px; border:1px solid rgba(255,255,255,.25); border-radius:4px; }
   @media (max-width:900px) { body { grid-template-columns:1fr; overflow:auto; } aside { border-left:0; border-top:1px solid rgba(255,255,255,.08); } }
@@ -80,6 +88,10 @@
     <button type="button" id="ver-lg" data-file="Algo1_App_Clip_Liquid_Glass.html" aria-pressed="false">Liquid Glass</button>
     <button type="button" id="ver-edge" data-file="Algo1_App_Clip_Liquid_Glass_Edge.html" aria-pressed="false">Edge list</button>
     <button type="button" id="ver-orig" data-file="Algo1_App_Clip_Plain.html" aria-pressed="false">Plain</button>
+  </div>
+  <div class="toggle-row">
+    <div><span class="toggle-row__title">Liquid Glass effect</span><span class="toggle-row__note" id="glass-note">Live card on the Lock Screen, state 19</span></div>
+    <button type="button" class="switch" id="glass" role="switch" aria-checked="true" aria-label="Liquid Glass effect on the Lock Screen live card"></button>
   </div>
   <p class="eyebrow">Storyboard states</p>
   <ul class="screens" id="list"></ul>
@@ -114,7 +126,18 @@
       .review-panel{display:none!important}.workspace{display:block!important}`;
     d.head.appendChild(st);
     app.contentWindow.addEventListener("hashchange",sync); sync();
+    sendGlass();
   });
+  /* Liquid Glass effect on the Lock Screen live card: on by default, the switch turns it off and on */
+  const glass=document.getElementById("glass"); let glassOn=true;
+  function sendGlass(){ try{ app.contentWindow.postMessage({type:"algo1-glass",on:glassOn},"*"); }catch(e){} }
+  glass.addEventListener("click",()=>{
+    glassOn=!glassOn; glass.setAttribute("aria-checked",String(glassOn)); sendGlass();
+    if(current!=="19") goto("19");
+  });
+  if(!(window.chrome || (navigator.userAgentData && navigator.userAgentData.brands.some(b=>/Chromium/i.test(b.brand))))){
+    glass.disabled=true; document.getElementById("glass-note").textContent="Shows in Chrome or Edge on a computer";
+  }
   /* version switch: swap the iframe file, keep the current state */
   const segButtons=[...document.querySelectorAll('.seg button')];
   function setVersion(file){

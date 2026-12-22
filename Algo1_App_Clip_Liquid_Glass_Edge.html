@@ -1547,9 +1547,11 @@ html, body { line-height: 22px; }
 
 /* ==========================================================================
    Lock screen (state 19): animated wallpaper + clear Liquid Glass Live Activity.
-   Shared by the Liquid Glass build and the Plain build. CSS only, no image file.
-   Two layers of soft colour drift slowly behind the widget, so the glass shows
-   what passes underneath it.
+   Shared by all builds. CSS only, no image file.
+   Soft colours and faint light rays drift behind the widget. The widget has no
+   frost, no border and no inset band. In Chrome and Edge it bends and splits
+   what passes under its edge (lock-glass.js). Its only edge treatment is a
+   glint of light at two opposite corners.
    ========================================================================== */
 .lock-screen {
   overflow: hidden;
@@ -1570,11 +1572,13 @@ html, body { line-height: 22px; }
     radial-gradient(34% 28% at 72% 60%, rgba(165,228,113,.70), rgba(165,228,113,0) 70%);
   animation: lock-wall-a 11s ease-in-out infinite alternate;
 }
-.lock-screen::after {             /* lower lights, the ones that pass behind the widget */
+.lock-screen::after {             /* lower lights and rays, the ones that pass behind the widget */
   background:
+    radial-gradient(6% 4.5% at 43% 75%, rgba(244,255,205,.95), rgba(244,255,205,0) 72%),
+    radial-gradient(4.5% 3.5% at 58% 70%, rgba(130,255,225,.85), rgba(130,255,225,0) 72%),
+    repeating-linear-gradient(118deg, rgba(255,255,255,0) 0 47px, rgba(255,255,255,.16) 56px, rgba(255,255,255,0) 65px),
     radial-gradient(30% 24% at 35% 72%, rgba(22,190,160,.90), rgba(22,190,160,0) 70%),
-    radial-gradient(28% 22% at 64% 80%, rgba(190,232,110,.82), rgba(190,232,110,0) 70%),
-    radial-gradient(22% 18% at 50% 60%, rgba(255,255,255,.16), rgba(255,255,255,0) 70%);
+    radial-gradient(28% 22% at 64% 80%, rgba(190,232,110,.82), rgba(190,232,110,0) 70%);
   animation: lock-wall-b 8s ease-in-out infinite alternate;
 }
 @keyframes lock-wall-a {
@@ -1592,27 +1596,41 @@ html, body { line-height: 22px; }
 }
 .lock-screen .lock-date, .lock-screen .lock-clock { text-shadow: 0 1px 14px rgba(0,40,28,.28); }
 
-/* Clear Liquid Glass, not frosted: almost no fill and almost no blur, so the wallpaper shows straight
-   through. A light edge and a faint dark tint keep the white text readable. */
+/* Clear glass: no frost, no border, no inset band */
 .lock-screen .live-activity {
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 42%, rgba(255,255,255,.07) 100%),
-    rgba(6,46,34,.24);
-  -webkit-backdrop-filter: blur(2px) saturate(175%);
-  backdrop-filter: blur(2px) saturate(175%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.26),
-    inset 0 1.5px 0 rgba(255,255,255,.55),
-    inset 0 -1px 0 rgba(255,255,255,.14),
-    inset 0 0 18px rgba(255,255,255,.08),
-    0 12px 32px rgba(0,0,0,.22);
+  background: rgba(255,255,255,.05);
+  -webkit-backdrop-filter: saturate(140%);
+          backdrop-filter: saturate(140%);
+  box-shadow: 0 14px 34px rgba(0,0,0,.16);
   color: #FFFFFF;
-  text-shadow: 0 1px 2px rgba(0,40,28,.30);
+  text-shadow: 0 1px 3px rgba(0,30,20,.50);
 }
-.lock-screen .activity-brand { color: rgba(255,255,255,.92); }
+/* Chrome and Edge: the edge of the glass bends and splits the wallpaper (lock-glass.js) */
+.lg-lens-on .lock-screen .live-activity {
+  background: rgba(255,255,255,.012);
+  backdrop-filter: url(#lg-lens) saturate(135%);
+}
+/* The only edge treatment: light catching the glass at two opposite corners, fading to nothing.
+   Angle and strength come from the Glass settings in lock-glass.js (light -45 degrees, 80%). */
+.lock-screen .live-activity::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  opacity: var(--lg-light, .8);
+  background: linear-gradient(var(--lg-light-angle, 135deg),
+    rgba(255,255,255,1) 0%, rgba(255,255,255,.36) 12%, rgba(255,255,255,0) 30%,
+    rgba(255,255,255,0) 72%, rgba(255,255,255,.24) 89%, rgba(255,255,255,.72) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.lock-screen .activity-brand { color: rgba(255,255,255,.94); }
 .lock-screen .activity-title { color: #FFFFFF; }
-.lock-screen .activity-count { color: rgba(255,255,255,.84); }
-.lock-screen .progress-track { background: rgba(255,255,255,.26); }
+.lock-screen .activity-count { color: rgba(255,255,255,.88); }
+.lock-screen .progress-track { background: rgba(255,255,255,.28); }
 .lock-screen .activity-brand img { border-radius: 50%; }   /* plain build: the live icon file has a square backing */
 
 /* ==========================================================================
@@ -2041,6 +2059,116 @@ try {
 } catch (e) {
   document.title = 'LG-C ERR: ' + e.message;
 }
+
+/* Lock screen widget: lens refraction with colour dispersion.
+   A displacement map bends the wallpaper where it passes under the widget's edge, and bends blue a
+   little further than red. That difference is the coloured fringe of real glass. The centre of the
+   widget is left untouched, so there is no frost and no blur.
+   Chromium browsers (Chrome, Edge) apply the map as a backdrop filter. Other browsers, Safari and
+   every iPhone browser included, keep the plain clear glass from lock-wallpaper.css.
+
+   The numbers below are the client's Figma "Glass" effect settings. Change them here.
+   The effect can be switched off and on: window.setGlass(false), or from the preview page. */
+(function () {
+  var GLASS = {
+    light: -45,        // degrees; -45 = light from the top left
+    intensity: 80,     // strength of the light glint on the edge, 0 to 100
+    refraction: 100,   // how hard the edge bends the wallpaper, 0 to 100
+    depth: 100,        // thickness of the glass, 0 to 100
+    dispersion: 56,    // colour split at the edge, 0 to 100
+    frost: 0,          // blur, 0 to 100. 0 = clear
+    splay: 100         // how far in from the edge the bend reaches, 0 to 100
+  };
+
+  var root = document.documentElement;
+  root.style.setProperty("--lg-light-angle", (90 - GLASS.light) + "deg");
+  root.style.setProperty("--lg-light", (GLASS.intensity / 100).toFixed(2));
+
+  var chromium = !!window.chrome || !!(navigator.userAgentData && navigator.userAgentData.brands &&
+    navigator.userAgentData.brands.some(function (b) { return /Chromium/i.test(b.brand); }));
+
+  var BEZEL = Math.round(10 + 22 * GLASS.splay / 100);                                    // pt in from the edge
+  var SCALE = (20 + 64 * GLASS.refraction / 100) * (0.6 + 0.4 * GLASS.depth / 100);        // strongest bend = half of this, in pt
+  var SPLIT = [1 - 0.36 * GLASS.dispersion / 100, 1 - 0.18 * GLASS.dispersion / 100, 1];  // red, green, blue: blue bends most
+  var BLUR = GLASS.frost * 0.12;
+  var built = "";
+
+  /* One pixel per point. Red channel = sideways bend, green = up and down bend, 128 = no bend.
+     Each pixel near the edge points inward, at right angles to the outline. The bend follows an
+     outline at least as round as the bezel is deep, so it stays smooth through the corners. */
+  function mapURL(w, h, r, bezel) {
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var ctx = c.getContext("2d"), img = ctx.createImageData(w, h), d = img.data;
+    var hw = w / 2, hh = h / 2, R = Math.min(Math.max(r, bezel), hw, hh);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var dx = x + .5 - hw, dy = y + .5 - hh;
+        var qx = Math.abs(dx) - (hw - R), qy = Math.abs(dy) - (hh - R);
+        var ox = 0, oy = 0, dist;                       // outward direction, signed distance to the edge
+        if (qx > 0 && qy > 0) {
+          var len = Math.sqrt(qx * qx + qy * qy) || 1;
+          dist = len - R; ox = qx / len * (dx < 0 ? -1 : 1); oy = qy / len * (dy < 0 ? -1 : 1);
+        } else if (qx > qy) { dist = qx - R; ox = dx < 0 ? -1 : 1; }
+        else { dist = qy - R; oy = dy < 0 ? -1 : 1; }
+        var depth = -dist, m = 0;
+        if (depth < bezel) m = Math.pow(1 - Math.max(depth, 0) / bezel, 2.3);   // steep at the rim, flat inside
+        var i = (y * w + x) * 4;
+        d[i] = Math.round(128 - 127 * ox * m);
+        d[i + 1] = Math.round(128 - 127 * oy * m);
+        d[i + 2] = 128;
+        d[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return c.toDataURL("image/png");
+  }
+
+  function build(w, h, r) {
+    var uri = mapURL(w, h, r, Math.min(BEZEL, h / 2));
+    var src = BLUR > 0 ? "frost" : "SourceGraphic";
+    var keep = ["1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"];
+    var passes = ["r", "g", "b"].map(function (n, i) {
+      return "<feDisplacementMap in='" + src + "' in2='map' scale='" + (SCALE * SPLIT[i]).toFixed(1) + "' xChannelSelector='R' yChannelSelector='G' result='d" + n + "'/>" +
+             "<feColorMatrix in='d" + n + "' type='matrix' values='" + keep[i] + "' result='" + n + "'/>";
+    }).join("");
+    var svg = "<svg id='lg-lens-defs' xmlns='http://www.w3.org/2000/svg' width='0' height='0' style='position:absolute' aria-hidden='true' focusable='false'><defs>" +
+      "<filter id='lg-lens' color-interpolation-filters='sRGB'>" +
+        (BLUR > 0 ? "<feGaussianBlur in='SourceGraphic' stdDeviation='" + BLUR.toFixed(2) + "' result='frost'/>" : "") +
+        "<feImage href='" + uri + "' x='0' y='0' width='" + w + "' height='" + h + "' preserveAspectRatio='none' result='map'/>" +
+        passes +
+        "<feBlend in='r' in2='g' mode='screen' result='rg'/><feBlend in='rg' in2='b' mode='screen'/>" +
+      "</filter></defs></svg>";
+    var old = document.getElementById("lg-lens-defs");
+    if (old) old.remove();
+    document.body.insertAdjacentHTML("beforeend", svg);
+  }
+
+  /* The map is drawn to the widget's real size the first time the lock screen is shown. */
+  function ensure() {
+    var el = document.querySelector(".lock-screen .live-activity");
+    if (!el) return;
+    var w = el.offsetWidth, h = el.offsetHeight, r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    var key = w + "x" + h + "r" + r;
+    if (!w || !h || key === built) return;
+    built = key;
+    build(w, h, r);
+  }
+
+  /* On by default. Off leaves plain clear glass with the light glint only. */
+  window.setGlass = function (on) {
+    root.classList.toggle("lg-lens-on", !!on && chromium);
+  };
+  window.addEventListener("message", function (e) {
+    if (e.data && e.data.type === "algo1-glass") window.setGlass(!!e.data.on);
+  });
+
+  window.setGlass(true);
+  if (chromium) {
+    new MutationObserver(ensure).observe(document.body, { childList: true, subtree: true });
+    ensure();
+  }
+})();
 
 </script>
 </body>

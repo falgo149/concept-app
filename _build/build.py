@@ -23,7 +23,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--src', required=True)
 ap.add_argument('--out', required=True)
 ap.add_argument('--css')
-ap.add_argument('--js')
+ap.add_argument('--js', nargs='+')
 ap.add_argument('--data')
 ap.add_argument('--no-data', action='store_true')
 ap.add_argument('--asset', action='append', default=[])
@@ -83,7 +83,7 @@ if added:
 if data:
     tail += '<script id="lg-demo-data">\n' + data.read_text(encoding='utf-8') + '\n</script>\n'
 if a.js:
-    tail += '<script id="lg-overrides">\n' + Path(a.js).read_text(encoding='utf-8') + '\n</script>\n'
+    tail += '<script id="lg-overrides">\n' + '\n'.join(Path(f).read_text(encoding='utf-8') for f in a.js) + '\n</script>\n'
 if tail:
     html = html.replace('</body>', tail + '</body>', 1)
 if a.title:
