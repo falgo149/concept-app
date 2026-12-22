@@ -729,6 +729,33 @@ svg.icon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:roun
 .lock-screen .progress-track { background: rgba(255,255,255,.28); }
 .lock-screen .activity-brand img { border-radius: 50%; }   /* plain build: the live icon file has a square backing */
 
+/* ==========================================================================
+   Plain version only: header spacing (client, 23 Dec 2026).
+   The buttons sat 4 pt from the progress line and the live icon 6 pt from the
+   screen edge. The header now grows with its content, the buttons have clear
+   space above and below, and everything starts 15 pt from both sides, in line
+   with the list.
+   ========================================================================== */
+
+/* the header takes the height its rows need */
+.live-header, .live-header.compact-header, .idle-header { height: auto; flex: 0 0 auto; }
+
+/* tall live header: name row, then the count and buttons, then 10 pt of air above the progress line */
+.live-header__status { height: 28px; padding: 2px var(--side-inset) 0 10px; }
+.live-header__actions { margin: 2px 0 10px; }
+
+/* short live header: 4 pt under the status bar, 10 pt above the progress line */
+.compact-header__row { height: 44px; margin: 4px 0 10px; gap: 8px; padding: 0 var(--side-inset) 0 10px; }
+.compact-header__info .live-header__count { padding-left: 5px; }
+
+/* the live icon's bright centre lines up with the text below it */
+.live-header__identity { gap: 5px; }
+
+/* idle household header: the same air under the buttons */
+.idle-header { padding-bottom: 10px; }
+.idle-header__title { padding-top: 4px; }
+.idle-header__actions { margin-top: 2px; }
+
 </style>
 </head>
 <body>
@@ -964,7 +991,8 @@ let initial=location.hash.slice(1).toUpperCase();review(SCREENS.some(s=>s[0]===i
 </script>
 <script id="lg-overrides">
 /* Lens glass: refraction with colour dispersion.
-   Used on the Lock Screen live card and on the "Shopping live" header widget (tall and short).
+   Used on the Lock Screen live card and on the header widget: "Shopping live" tall and short,
+   and the idle "household" one.
    A displacement map bends whatever passes under the widget's edge, and bends blue a little
    further than red. That difference is the coloured fringe of real glass. The centre of the
    widget is left untouched, so there is no frost and no blur.
@@ -983,7 +1011,7 @@ let initial=location.hash.slice(1).toUpperCase();review(SCREENS.some(s=>s[0]===i
     frost: 0,          // blur, 0 to 100. 0 = clear
     splay: 100         // how far in from the edge the bend reaches, 0 to 100
   };
-  var TARGETS = ".lock-screen .live-activity, .live-header .hdr-bar";
+  var TARGETS = ".lock-screen .live-activity, .hdr-bar";
 
   var root = document.documentElement;
   root.style.setProperty("--lg-light-angle", (90 - GLASS.light) + "deg");

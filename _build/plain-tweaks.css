@@ -1,0 +1,26 @@
+/* ==========================================================================
+   Plain version only: header spacing (client, 23 Dec 2026).
+   The buttons sat 4 pt from the progress line and the live icon 6 pt from the
+   screen edge. The header now grows with its content, the buttons have clear
+   space above and below, and everything starts 15 pt from both sides, in line
+   with the list.
+   ========================================================================== */
+
+/* the header takes the height its rows need */
+.live-header, .live-header.compact-header, .idle-header { height: auto; flex: 0 0 auto; }
+
+/* tall live header: name row, then the count and buttons, then 10 pt of air above the progress line */
+.live-header__status { height: 28px; padding: 2px var(--side-inset) 0 10px; }
+.live-header__actions { margin: 2px 0 10px; }
+
+/* short live header: 4 pt under the status bar, 10 pt above the progress line */
+.compact-header__row { height: 44px; margin: 4px 0 10px; gap: 8px; padding: 0 var(--side-inset) 0 10px; }
+.compact-header__info .live-header__count { padding-left: 5px; }
+
+/* the live icon's bright centre lines up with the text below it */
+.live-header__identity { gap: 5px; }
+
+/* idle household header: the same air under the buttons */
+.idle-header { padding-bottom: 10px; }
+.idle-header__title { padding-top: 4px; }
+.idle-header__actions { margin-top: 2px; }
