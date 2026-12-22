@@ -1,37 +1,54 @@
-# Build kit for the Liquid Glass mockup
+# Build kit for the Algo1 App Clip mockups
 
 The original prototype is never edited. `build.py` layers these files on top of it and writes `Algo1_App_Clip_Liquid_Glass.html`, `Algo1_App_Clip_Liquid_Glass_Edge.html` and `Algo1_App_Clip_Plain.html`. Open `Algo1_iPhone_Preview.html` to see any of them inside an iPhone frame.
 
-| File | What it holds |
-|---|---|
-| `glass.css`, `glass.js` | Liquid Glass styling: floating glass bar, grouped list cards, glass sheets, drawn status bar |
-| `tweaks.css` | Client feedback of 23 Dec 2026: SF Pro at Regular weight, shorter header bar, dark green progress line, bottom fade |
-| `lock-wallpaper.css` | Animated lock screen wallpaper and the clear glass Live Activity widget, used by every build |
-| `glass-lens.js` | The lens glass: the widget's edge bends and colour-splits what is behind it. Used on the Lock Screen live card and on the Shopping live header widget. The `GLASS` block at the top holds the client's Figma Glass settings (light, refraction, depth, dispersion, frost, splay). Works in Chrome and Edge; other browsers show the plain look. The preview page has a switch that turns it off and on |
-| `hdr-glass.css` | The header widget as clear lens glass: Shopping live tall and short (white type on the green hero) and the idle household one (dark type on the light hero). Only active while the lens is on; switched off, the frosted bar shows as before |
-| `list-edge.css` | Edge-to-edge list for the third version |
-| `plain-tweaks.css` | Plain version only: header spacing, so the buttons no longer touch the progress line |
-| `demo-data.js` | The 12-item live list and the 11-item idle household list, matching tick circles on both trip views, no hint sentence, the coupon ticket card |
-| `assets/couponCutout.webp` | Coupon artwork with a transparent background |
-| `assets/householdCutout.webp` | The family illustration on the household join sheet (state 08), white background removed |
-| `alternates/` | Two earlier colour directions and an older draft. Not kept up to date, not in git |
+| File | What it holds | Used by |
+|---|---|---|
+| `glass.css`, `glass.js` | Liquid Glass styling: floating glass bar, grouped list cards, glass sheets, drawn status bar | Liquid Glass, Edge |
+| `tweaks.css` | Client feedback of 23 Dec 2026: SF Pro at Regular weight, shorter header bar, dark green progress line, bottom fade, search tiles | Liquid Glass, Edge |
+| `hdr-glass.css` | The header widget as clear lens glass: Shopping live tall and short (white type on the green hero) and the idle household one (dark type on the light hero). Also the look with the header wallpaper switched off: plain hero, a light frost, a tint, and a dark backing for the progress line and live dot | Liquid Glass, Edge |
+| `list-edge.css` | Edge-to-edge list | Edge |
+| `plain-tweaks.css` | Header spacing, and one colour system: dark green main buttons, lime only on the green header, pale green for quiet fills and ticks | Plain |
+| `glass-lens.js` | The lens glass: the widget's edge bends and colour-splits what is behind it. The `GLASS` block at the top holds the client's Figma Glass settings (light, refraction, depth, dispersion, frost, splay). Works in Chrome and Edge; other browsers show the plain look | all |
+| `lock-wallpaper.css` | Animated lock screen wallpaper and the clear glass Live Activity widget | all |
+| `coupon.css` | Coupon screens (15, 16, 17): the drawn ticket card | all |
+| `complete.css` | Shop complete (21): white page, green medallion with a tick, summary card | all |
+| `demo-data.js` | The 12-item live list, the 20-item idle household list, matching tick circles on both trip views, no hint sentence, and the markup for the coupon card and the Shop complete screen | all |
+| `assets/couponCutout.webp` | Coupon artwork with a transparent background | all |
+| `assets/householdCutout.webp` | The family illustration on the household join sheet (state 08), white background removed | all |
+| `alternates/` | Two earlier colour directions and an older draft. Not kept up to date, not in git | none |
 
-Rebuild from this folder:
+## Switches in the preview page
+
+Both are on by default and only do something in Chrome or Edge on a computer.
+
+- **Liquid Glass effect**: the lens glass on the header widget and the Lock Screen card. Off shows the frosted header bar and plain clear glass on the Lock Screen. In the page: `window.setGlass(false)`.
+- **Live wallpaper in the header**: the drifting light behind the header widget. Off shows the plain hero colour, and the list scrolls under the glass in view. The Lock Screen keeps its wallpaper. In the page: `window.setHeroLight(false)`.
+
+## Rebuild
+
+Run from this folder. All three share the same two image swaps:
 
 ```
-python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Liquid_Glass.html --css glass.css --js glass.js glass-lens.js --tweak-css tweaks.css lock-wallpaper.css hdr-glass.css --reweight --asset couponEditorialV3=assets/couponCutout.webp --asset householdBanner=assets/householdCutout.webp --title "Algo1 App Clip · Liquid Glass"
+A="--asset couponEditorialV3=assets/couponCutout.webp --asset householdBanner=assets/householdCutout.webp"
 ```
 
-The edge-to-edge list version is the same build with one more stylesheet, `list-edge.css`:
+Liquid Glass:
 
 ```
-python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Liquid_Glass_Edge.html --css glass.css --js glass.js glass-lens.js --tweak-css tweaks.css lock-wallpaper.css hdr-glass.css list-edge.css --reweight --asset couponEditorialV3=assets/couponCutout.webp --asset householdBanner=assets/householdCutout.webp --title "Algo1 App Clip · Liquid Glass, edge-to-edge list"
+python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Liquid_Glass.html --css glass.css --js glass.js glass-lens.js --tweak-css tweaks.css coupon.css lock-wallpaper.css hdr-glass.css complete.css --reweight $A --title "Algo1 App Clip · Liquid Glass"
 ```
 
-The Plain version is the original design plus the lock screen wallpaper, its glass widget and the header spacing fix:
+Edge-to-edge list, the same build with one more stylesheet:
 
 ```
-python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Plain.html --js glass-lens.js --tweak-css lock-wallpaper.css plain-tweaks.css --no-data --title "Algo1 App Clip · Plain"
+python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Liquid_Glass_Edge.html --css glass.css --js glass.js glass-lens.js --tweak-css tweaks.css coupon.css lock-wallpaper.css hdr-glass.css complete.css list-edge.css --reweight $A --title "Algo1 App Clip · Liquid Glass, edge-to-edge list"
+```
+
+Plain, the original header and list design with the shared screens and data:
+
+```
+python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Plain.html --js glass-lens.js --tweak-css lock-wallpaper.css plain-tweaks.css coupon.css complete.css $A --title "Algo1 App Clip · Plain"
 ```
 
 Check a build: `python shoot.py --html ../Algo1_App_Clip_Liquid_Glass.html --out shots --all` renders every state to PNG with headless Chrome. `audit.py` lists computed type sizes, weights and control heights per state.
