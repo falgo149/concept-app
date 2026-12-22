@@ -3,7 +3,7 @@
    Shared by all builds. CSS only, no image file.
    Soft colours and faint light rays drift behind the widget. The widget has no
    frost, no border and no inset band. In Chrome and Edge it bends and splits
-   what passes under its edge (lock-glass.js). Its only edge treatment is a
+   what passes under its edge (glass-lens.js). Its only edge treatment is a
    glint of light at two opposite corners.
    ========================================================================== */
 .lock-screen {
@@ -58,13 +58,13 @@
   color: #FFFFFF;
   text-shadow: 0 1px 3px rgba(0,30,20,.50);
 }
-/* Chrome and Edge: the edge of the glass bends and splits the wallpaper (lock-glass.js) */
+/* Chrome and Edge: the edge of the glass bends and splits the wallpaper (glass-lens.js) */
 .lg-lens-on .lock-screen .live-activity {
   background: rgba(255,255,255,.012);
-  backdrop-filter: url(#lg-lens) saturate(135%);
+  backdrop-filter: var(--lg-lens, blur(0px)) saturate(135%);
 }
 /* The only edge treatment: light catching the glass at two opposite corners, fading to nothing.
-   Angle and strength come from the Glass settings in lock-glass.js (light -45 degrees, 80%). */
+   Angle and strength come from the Glass settings in glass-lens.js (light -45 degrees, 80%). */
 .lock-screen .live-activity::before {
   content: "";
   position: absolute; inset: 0;

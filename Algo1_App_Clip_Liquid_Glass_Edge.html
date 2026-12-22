@@ -1550,7 +1550,7 @@ html, body { line-height: 22px; }
    Shared by all builds. CSS only, no image file.
    Soft colours and faint light rays drift behind the widget. The widget has no
    frost, no border and no inset band. In Chrome and Edge it bends and splits
-   what passes under its edge (lock-glass.js). Its only edge treatment is a
+   what passes under its edge (glass-lens.js). Its only edge treatment is a
    glint of light at two opposite corners.
    ========================================================================== */
 .lock-screen {
@@ -1605,13 +1605,13 @@ html, body { line-height: 22px; }
   color: #FFFFFF;
   text-shadow: 0 1px 3px rgba(0,30,20,.50);
 }
-/* Chrome and Edge: the edge of the glass bends and splits the wallpaper (lock-glass.js) */
+/* Chrome and Edge: the edge of the glass bends and splits the wallpaper (glass-lens.js) */
 .lg-lens-on .lock-screen .live-activity {
   background: rgba(255,255,255,.012);
-  backdrop-filter: url(#lg-lens) saturate(135%);
+  backdrop-filter: var(--lg-lens, blur(0px)) saturate(135%);
 }
 /* The only edge treatment: light catching the glass at two opposite corners, fading to nothing.
-   Angle and strength come from the Glass settings in lock-glass.js (light -45 degrees, 80%). */
+   Angle and strength come from the Glass settings in glass-lens.js (light -45 degrees, 80%). */
 .lock-screen .live-activity::before {
   content: "";
   position: absolute; inset: 0;
@@ -1632,6 +1632,111 @@ html, body { line-height: 22px; }
 .lock-screen .activity-count { color: rgba(255,255,255,.88); }
 .lock-screen .progress-track { background: rgba(255,255,255,.28); }
 .lock-screen .activity-brand img { border-radius: 50%; }   /* plain build: the live icon file has a square backing */
+
+/* ==========================================================================
+   "Shopping live" header widget as clear lens glass (tall and short).
+   Same Glass settings as the Lock Screen live card (glass-lens.js): the edge
+   bends and colour-splits what is behind it, the centre is clear, no frost,
+   no border. Type and the progress line turn white, as on the lock card.
+   Only active while the html element has the class lg-lens-on, so:
+     switch off, or a browser without the lens  ->  the frosted bar as before.
+   The idle "household" bar is not changed.
+   ========================================================================== */
+
+/* Hero: solid green down to the widget's bottom edge, then a short dissolve that ends where the list starts */
+.lg-lens-on .algo-screen:has(.live-header) {
+  --hs: calc(var(--bar-top) + var(--bar-h) - 4px);
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255,255,255,.14), rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, #006341 0, #006341 var(--hs),
+      rgba(0,99,65,.55) calc(var(--hs) + 12px),
+      rgba(0,99,65,.2) calc(var(--hs) + 24px),
+      rgba(0,99,65,0) calc(var(--hs) + 34px)),
+    var(--grouped);
+}
+
+/* Scroll edge: rows that scroll up under the widget melt into the green hero, so they never show
+   through the clear glass as ghost text behind the white type. This softens the rows, not the glass. */
+.lg-lens-on .live-header::before {
+  height: calc(var(--bar-top) + var(--bar-h) + 16px);
+  background: linear-gradient(180deg, rgba(0,99,65,.96) 0, rgba(0,99,65,.90) calc(100% - 30px), rgba(0,99,65,0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+}
+
+/* Light for the glass to bend: soft colour and faint rays drifting behind the widget. */
+.lg-lens-on .live-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: calc(var(--bar-top) + var(--bar-h) + 30px);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(22px 16px at 54% 66%, rgba(244,255,205,.78), rgba(244,255,205,0) 72%),
+    radial-gradient(96px 58px at 24% 72%, rgba(165,228,113,.52), rgba(165,228,113,0) 70%),
+    radial-gradient(116px 62px at 78% 60%, rgba(38,211,170,.48), rgba(38,211,170,0) 70%),
+    repeating-linear-gradient(118deg, rgba(255,255,255,0) 0 47px, rgba(255,255,255,.12) 56px, rgba(255,255,255,0) 65px);
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+  animation: hero-light 12s ease-in-out infinite alternate;
+}
+@keyframes hero-light {
+  0%   { background-position: -56px 6px, -34px -8px, 44px 10px, 0 0; }
+  100% { background-position: 74px -10px, 64px 10px, -76px -6px, 92px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-lens-on .live-header::after { animation: none; }
+}
+
+/* The widget itself */
+.lg-lens-on .live-header .hdr-bar {
+  background: rgba(0,99,65,.22);
+  -webkit-backdrop-filter: none;
+          backdrop-filter: var(--lg-lens, blur(0px)) saturate(135%);
+  box-shadow: 0 10px 28px rgba(0,0,0,.18);
+  color: #FFFFFF;
+  text-shadow: 0 1px 3px rgba(0,30,20,.45);
+}
+/* the only edge treatment: light catching two opposite corners, as on the lock card */
+.lg-lens-on .live-header .hdr-bar::before {
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  opacity: var(--lg-light, .8);
+  background: linear-gradient(var(--lg-light-angle, 135deg),
+    rgba(255,255,255,1) 0%, rgba(255,255,255,.36) 12%, rgba(255,255,255,0) 30%,
+    rgba(255,255,255,0) 72%, rgba(255,255,255,.24) 89%, rgba(255,255,255,.72) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* white type, dot and progress line */
+.lg-lens-on .live-header .hdr-bar :is(.live-header__status, .live-header__identity, .live-header__actions) { color: #FFFFFF; }
+.lg-lens-on .live-header .hdr-bar :is(.live-header__count, .shop-location) { color: rgba(255,255,255,.90); }
+.lg-lens-on .live-header .hdr-bar .live-header__indicator::before,
+.lg-lens-on .live-header .hdr-bar .live-header__indicator::after { background: #FFFFFF; }
+.lg-lens-on .live-header .hdr-bar .progress-track { background: rgba(255,255,255,.26); }
+.lg-lens-on .live-header .hdr-bar .progress-track__fill { background: #FFFFFF; }
+
+/* buttons: Add item is the one solid control, Offers is a quiet clear capsule */
+.lg-lens-on .live-header .hdr-bar .header-pill--add .header-pill__surface {
+  background: #FFFFFF;
+  color: #006341;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  box-shadow: 0 2px 10px rgba(0,0,0,.16);
+  text-shadow: none;
+}
+.lg-lens-on .live-header .hdr-bar .header-pill--offers .header-pill__surface {
+  background: rgba(255,255,255,.18);
+  color: #FFFFFF;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  box-shadow: none;
+}
 
 /* ==========================================================================
    Edge-to-edge list version. Same Liquid Glass design as the main build; only
@@ -2060,12 +2165,13 @@ try {
   document.title = 'LG-C ERR: ' + e.message;
 }
 
-/* Lock screen widget: lens refraction with colour dispersion.
-   A displacement map bends the wallpaper where it passes under the widget's edge, and bends blue a
-   little further than red. That difference is the coloured fringe of real glass. The centre of the
+/* Lens glass: refraction with colour dispersion.
+   Used on the Lock Screen live card and on the "Shopping live" header widget (tall and short).
+   A displacement map bends whatever passes under the widget's edge, and bends blue a little
+   further than red. That difference is the coloured fringe of real glass. The centre of the
    widget is left untouched, so there is no frost and no blur.
    Chromium browsers (Chrome, Edge) apply the map as a backdrop filter. Other browsers, Safari and
-   every iPhone browser included, keep the plain clear glass from lock-wallpaper.css.
+   every iPhone browser included, keep the plain look from the CSS.
 
    The numbers below are the client's Figma "Glass" effect settings. Change them here.
    The effect can be switched off and on: window.setGlass(false), or from the preview page. */
@@ -2073,12 +2179,13 @@ try {
   var GLASS = {
     light: -45,        // degrees; -45 = light from the top left
     intensity: 80,     // strength of the light glint on the edge, 0 to 100
-    refraction: 100,   // how hard the edge bends the wallpaper, 0 to 100
+    refraction: 100,   // how hard the edge bends what is behind it, 0 to 100
     depth: 100,        // thickness of the glass, 0 to 100
     dispersion: 56,    // colour split at the edge, 0 to 100
     frost: 0,          // blur, 0 to 100. 0 = clear
     splay: 100         // how far in from the edge the bend reaches, 0 to 100
   };
+  var TARGETS = ".lock-screen .live-activity, .live-header .hdr-bar";
 
   var root = document.documentElement;
   root.style.setProperty("--lg-light-angle", (90 - GLASS.light) + "deg");
@@ -2091,7 +2198,7 @@ try {
   var SCALE = (20 + 64 * GLASS.refraction / 100) * (0.6 + 0.4 * GLASS.depth / 100);        // strongest bend = half of this, in pt
   var SPLIT = [1 - 0.36 * GLASS.dispersion / 100, 1 - 0.18 * GLASS.dispersion / 100, 1];  // red, green, blue: blue bends most
   var BLUR = GLASS.frost * 0.12;
-  var built = "";
+  var built = {}, defs = null;
 
   /* One pixel per point. Red channel = sideways bend, green = up and down bend, 128 = no bend.
      Each pixel near the edge points inward, at right angles to the outline. The bend follows an
@@ -2124,7 +2231,14 @@ try {
     return c.toDataURL("image/png");
   }
 
-  function build(w, h, r) {
+  /* One filter per widget size, made the first time that size is seen. Returns its id. */
+  function lens(w, h, r) {
+    var id = "lg-lens-" + w + "x" + h + "r" + Math.round(r);
+    if (built[id]) return id;
+    if (!defs) {
+      document.body.insertAdjacentHTML("beforeend", "<svg id='lg-lens-defs' xmlns='http://www.w3.org/2000/svg' width='0' height='0' style='position:absolute' aria-hidden='true' focusable='false'><defs></defs></svg>");
+      defs = document.querySelector("#lg-lens-defs defs");
+    }
     var uri = mapURL(w, h, r, Math.min(BEZEL, h / 2));
     var src = BLUR > 0 ? "frost" : "SourceGraphic";
     var keep = ["1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"];
@@ -2132,42 +2246,42 @@ try {
       return "<feDisplacementMap in='" + src + "' in2='map' scale='" + (SCALE * SPLIT[i]).toFixed(1) + "' xChannelSelector='R' yChannelSelector='G' result='d" + n + "'/>" +
              "<feColorMatrix in='d" + n + "' type='matrix' values='" + keep[i] + "' result='" + n + "'/>";
     }).join("");
-    var svg = "<svg id='lg-lens-defs' xmlns='http://www.w3.org/2000/svg' width='0' height='0' style='position:absolute' aria-hidden='true' focusable='false'><defs>" +
-      "<filter id='lg-lens' color-interpolation-filters='sRGB'>" +
+    defs.insertAdjacentHTML("beforeend",
+      "<filter id='" + id + "' color-interpolation-filters='sRGB'>" +
         (BLUR > 0 ? "<feGaussianBlur in='SourceGraphic' stdDeviation='" + BLUR.toFixed(2) + "' result='frost'/>" : "") +
         "<feImage href='" + uri + "' x='0' y='0' width='" + w + "' height='" + h + "' preserveAspectRatio='none' result='map'/>" +
         passes +
         "<feBlend in='r' in2='g' mode='screen' result='rg'/><feBlend in='rg' in2='b' mode='screen'/>" +
-      "</filter></defs></svg>";
-    var old = document.getElementById("lg-lens-defs");
-    if (old) old.remove();
-    document.body.insertAdjacentHTML("beforeend", svg);
+      "</filter>");
+    built[id] = true;
+    return id;
   }
 
-  /* The map is drawn to the widget's real size the first time the lock screen is shown. */
+  /* Every glass widget on screen gets the filter drawn to its own size. The CSS reads --lg-lens. */
   function ensure() {
-    var el = document.querySelector(".lock-screen .live-activity");
-    if (!el) return;
-    var w = el.offsetWidth, h = el.offsetHeight, r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-    var key = w + "x" + h + "r" + r;
-    if (!w || !h || key === built) return;
-    built = key;
-    build(w, h, r);
+    var els = document.querySelectorAll(TARGETS);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h) continue;
+      var id = lens(w, h, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
+      if (el.getAttribute("data-lens") !== id) {
+        el.setAttribute("data-lens", id);
+        el.style.setProperty("--lg-lens", "url(#" + id + ")");
+      }
+    }
   }
 
-  /* On by default. Off leaves plain clear glass with the light glint only. */
+  /* On by default. Off leaves the plain look. */
   window.setGlass = function (on) {
     root.classList.toggle("lg-lens-on", !!on && chromium);
+    if (on && chromium) ensure();
   };
   window.addEventListener("message", function (e) {
     if (e.data && e.data.type === "algo1-glass") window.setGlass(!!e.data.on);
   });
 
+  if (chromium) new MutationObserver(ensure).observe(document.body, { childList: true, subtree: true });
   window.setGlass(true);
-  if (chromium) {
-    new MutationObserver(ensure).observe(document.body, { childList: true, subtree: true });
-    ensure();
-  }
 })();
 
 </script>

@@ -90,8 +90,8 @@
     <button type="button" id="ver-orig" data-file="Algo1_App_Clip_Plain.html" aria-pressed="false">Plain</button>
   </div>
   <div class="toggle-row">
-    <div><span class="toggle-row__title">Liquid Glass effect</span><span class="toggle-row__note" id="glass-note">Live card on the Lock Screen, state 19</span></div>
-    <button type="button" class="switch" id="glass" role="switch" aria-checked="true" aria-label="Liquid Glass effect on the Lock Screen live card"></button>
+    <div><span class="toggle-row__title">Liquid Glass effect</span><span class="toggle-row__note" id="glass-note">Shopping live widget and the Lock Screen card</span></div>
+    <button type="button" class="switch" id="glass" role="switch" aria-checked="true" aria-label="Liquid Glass effect on the Shopping live widget and the Lock Screen card"></button>
   </div>
   <p class="eyebrow">Storyboard states</p>
   <ul class="screens" id="list"></ul>
@@ -128,12 +128,11 @@
     app.contentWindow.addEventListener("hashchange",sync); sync();
     sendGlass();
   });
-  /* Liquid Glass effect on the Lock Screen live card: on by default, the switch turns it off and on */
+  /* Liquid Glass effect on the Shopping live widget and the Lock Screen card: on by default, the switch turns it off and on */
   const glass=document.getElementById("glass"); let glassOn=true;
   function sendGlass(){ try{ app.contentWindow.postMessage({type:"algo1-glass",on:glassOn},"*"); }catch(e){} }
   glass.addEventListener("click",()=>{
     glassOn=!glassOn; glass.setAttribute("aria-checked",String(glassOn)); sendGlass();
-    if(current!=="19") goto("19");
   });
   if(!(window.chrome || (navigator.userAgentData && navigator.userAgentData.brands.some(b=>/Chromium/i.test(b.brand))))){
     glass.disabled=true; document.getElementById("glass-note").textContent="Shows in Chrome or Edge on a computer";
