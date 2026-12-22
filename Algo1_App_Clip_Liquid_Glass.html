@@ -1796,20 +1796,21 @@ html, body { line-height: 22px; }
 }
 
 /* ---------- hero light switched off (html has lg-hero-flat) ----------
-   Only the plain hero colour is left behind the widget. The scroll-edge wash shrinks to the status
-   bar, so rows pass under the glass in full view and the edge bends them. The glass takes a tint of
-   the hero colour to keep its own type readable while rows are underneath. The Lock Screen keeps
-   its wallpaper. */
+   Only the plain hero colour is left behind the widget. Rows show through the lower part of the
+   glass, where the edge bends them, and fade out before they reach its top: nothing is visible above
+   the widget or around its top corners (client: "this should not be seen once it's scrolling up
+   after the hero widget"). The glass takes a tint of the hero colour to keep its own type readable
+   while rows are underneath. The Lock Screen keeps its wallpaper. */
 .lg-lens-on.lg-hero-flat .live-header::after,
 .lg-lens-on.lg-hero-flat .idle-header::after { display: none; }
 .lg-lens-on.lg-hero-flat .live-header::before,
 .lg-lens-on.lg-hero-flat .idle-header::before {
-  height: 56px;
-  -webkit-mask-image: linear-gradient(180deg, #000 34px, transparent 52px);
-          mask-image: linear-gradient(180deg, #000 34px, transparent 52px);
+  height: calc(var(--bar-top) + var(--bar-h));
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(var(--bar-top) + 26px), transparent calc(100% - 10px));
+          mask-image: linear-gradient(180deg, #000 0, #000 calc(var(--bar-top) + 26px), transparent calc(100% - 10px));
 }
-.lg-lens-on.lg-hero-flat .live-header::before { background: rgba(0,99,65,.94); }
-.lg-lens-on.lg-hero-flat .idle-header::before { background: rgba(227,245,216,.94); }
+.lg-lens-on.lg-hero-flat .live-header::before { background: #006341; }
+.lg-lens-on.lg-hero-flat .idle-header::before { background: #E3F5D8; }
 /* a light frost (about 5 on the Figma Frost scale) only in this mode, on the header widgets only:
    rows passing underneath go soft, so their text does not fight the widget's own type.
    The blur runs first, then the lens bends the softened picture at the edge. */
