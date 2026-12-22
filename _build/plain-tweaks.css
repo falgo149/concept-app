@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Plain version only (client, 23 Dec 2026): header spacing, then one colour system.
+   Plain version only (client, 23 Dec 2026): header spacing, one colour system, frosted header.
    The buttons sat 4 pt from the progress line and the live icon 6 pt from the
    screen edge. The header now grows with its content, the buttons have clear
    space above and below, and everything starts 15 pt from both sides, in line
@@ -52,4 +52,57 @@
   color: #FFFFFF;
   border-color: transparent;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 5px rgba(0,0,0,.08);
+}
+
+/* ---------- frosted header: the list scrolls behind it ----------
+   The header floats over the list, so rows can be seen moving behind it.
+   Live header: green glass. One layer blurs whatever is under the header, a second one multiplies
+   brand green over it. Over the white page that gives exactly #006341, the same green as before,
+   and rows passing underneath show as soft darker shapes, never as a washed-out grey.
+   The status bar and the live icon are transparent images in this build (statusClear, liveClear),
+   so the whole header is one sheet of glass with no seam under the clock.
+   Idle header: the same idea in frosted white. */
+.algo-screen:has(.live-header) { --plain-h: 135px; }                    /* 46 status + 28 + 56 + 5 */
+.algo-screen:has(.live-header.compact-header) { --plain-h: 109px; }     /* 46 status + 58 + 5 */
+.algo-screen:has(.idle-header) { --plain-h: 131px; }                    /* 46 status + 28 + 46 + 10 + 1 */
+
+.live-header, .live-header.compact-header, .idle-header {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 3;
+}
+.algo-screen:has(.live-header) .shopping-list,
+.algo-screen:has(.idle-header) .shopping-list {
+  padding-top: var(--plain-h);
+  scroll-padding-top: var(--plain-h);
+}
+
+/* live header: the two glass layers sit between the list and the header's own content */
+.live-header, .live-header.compact-header { background: none; }
+.algo-screen:has(.live-header)::before,
+.algo-screen:has(.live-header)::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: var(--plain-h);
+  z-index: 2;
+  pointer-events: none;
+}
+/* blur, then deepen what is darker than the white page: brightness(.75) contrast(2) is
+   1.5 times the distance from white, and white itself stays white, so the header is still exactly
+   brand green at rest while soft row shapes read through it */
+.algo-screen:has(.live-header)::before {
+  -webkit-backdrop-filter: blur(9px) brightness(.75) contrast(2);
+          backdrop-filter: blur(9px) brightness(.75) contrast(2);
+}
+.algo-screen:has(.live-header)::after {
+  background: var(--green);
+  mix-blend-mode: multiply;
+}
+
+/* idle header: frosted white */
+.idle-header {
+  background: rgba(255,255,255,.64);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+          backdrop-filter: blur(16px) saturate(180%);
 }

@@ -8,7 +8,7 @@ The original prototype is never edited. `build.py` layers these files on top of 
 | `tweaks.css` | Client feedback of 23 Dec 2026: SF Pro at Regular weight, shorter header bar, dark green progress line, bottom fade, search tiles | Liquid Glass, Edge |
 | `hdr-glass.css` | The header widget as clear lens glass: Shopping live tall and short (white type on the green hero) and the idle household one (dark type on the light hero). Also the look with the header wallpaper switched off: plain hero, a light frost, a tint, and a dark backing for the progress line and live dot | Liquid Glass, Edge |
 | `list-edge.css` | Edge-to-edge list | Edge |
-| `plain-tweaks.css` | Header spacing, and one colour system: dark green main buttons, lime only on the green header, pale green for quiet fills and ticks | Plain |
+| `plain-tweaks.css` | Header spacing, one colour system (dark green main buttons, lime only on the green header, pale green for quiet fills and ticks), and the frosted header: green glass that the list scrolls behind | Plain |
 | `glass-lens.js` | The lens glass: the widget's edge bends and colour-splits what is behind it. The `GLASS` block at the top holds the client's Figma Glass settings (light, refraction, depth, dispersion, frost, splay). Works in Chrome and Edge; other browsers show the plain look | all |
 | `lock-wallpaper.css` | Animated lock screen wallpaper and the clear glass Live Activity widget | all |
 | `coupon.css` | Coupon screens (15, 16, 17): the drawn ticket card | all |
@@ -16,6 +16,8 @@ The original prototype is never edited. `build.py` layers these files on top of 
 | `demo-data.js` | The 12-item live list, the 20-item idle household list, matching tick circles on both trip views, no hint sentence, and the markup for the coupon card and the Shop complete screen | all |
 | `assets/couponCutout.webp` | Coupon artwork with a transparent background | all |
 | `assets/householdCutout.webp` | The family illustration on the household join sheet (state 08), white background removed | all |
+| `assets/statusClear.png`, `assets/statusLightClear.png`, `assets/liveClear.png` | Status bar (white and dark glyphs) and the live icon with their baked background removed, so the frosted header is one sheet of glass. Made with `key_assets.py` | Plain |
+| `key_assets.py` | Removes a flat background from an image and keeps soft edges: `python key_assets.py SRC OUT [floor]` | tool |
 | `alternates/` | Two earlier colour directions and an older draft. Not kept up to date, not in git | none |
 
 ## Switches in the preview page
@@ -48,7 +50,8 @@ python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_
 Plain, the original header and list design with the shared screens and data:
 
 ```
-python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Plain.html --js glass-lens.js --tweak-css lock-wallpaper.css plain-tweaks.css coupon.css complete.css $A --title "Algo1 App Clip · Plain"
+P="--asset status=assets/statusClear.png --asset statusLight=assets/statusLightClear.png --asset live=assets/liveClear.png"
+python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Plain.html --js glass-lens.js --tweak-css lock-wallpaper.css plain-tweaks.css coupon.css complete.css $A $P --title "Algo1 App Clip · Plain"
 ```
 
 Check a build: `python shoot.py --html ../Algo1_App_Clip_Liquid_Glass.html --out shots --all` renders every state to PNG with headless Chrome. `audit.py` lists computed type sizes, weights and control heights per state.
