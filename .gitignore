@@ -1,0 +1,4 @@
+_build/alternates/
+_build/shots/
+__pycache__/
+*.pyc

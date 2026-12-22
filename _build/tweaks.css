@@ -1,0 +1,70 @@
+/* ==========================================================================
+   Client feedback, 23 Dec 2026 (applies on top of the glass overrides)
+   1 Type: SF Pro, lighter weights. Everything Regular (400), 34 pt display title Light (300), clock Semibold.
+   2 Header bar: rows closer together, 9 pt clear above the progress line, bar 7 pt shorter.
+   3 Progress line: brand dark green on a pale green track.
+   4 Store view: hint sentence removed, blurred band kept.
+   5 At-home trip view: same tick circles as the store view.
+   6 Live dot: progress-line green, pulsing.
+   ========================================================================== */
+:root {
+  --w-title: 400;    /* was 700 */
+  --w-strong: 400;   /* was 600 */
+  --bar-h: 82px;     /* 7 + 22 + 44 + 9 */
+  --list-top: 164px;
+  --hero-solid: 118px;
+}
+/* SF Pro Text is already first in the base stack; 20 pt and larger use the Display cut, as iOS does */
+.sheet h1, .form-title, .completion h1, .coupon-savings, .lock-clock, .key {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
+}
+.status-bar::before { font-weight: 600; }          /* the iOS clock is semibold */
+.completion h1 { font-weight: 300; }                /* 34 pt display title: Light */
+
+/* header bar */
+.algo-screen:has(.compact-header) { --bar-h: 56px; --list-top: 138px; --hero-solid: 82px; }
+.hdr-bar { padding: 7px 15px 9px; }
+.live-header__status { height: 22px; }
+.live-header__identity { margin: -11px 0; }
+/* live dot: same dark green as the progress line, with a soft pulse */
+.live-header__indicator, .compact-header .live-header__indicator, .activity-brand .live-header__indicator {
+  position: relative;
+  width: 20px; height: 20px;
+  flex: none;
+  border-radius: 50%;
+  background: none;
+}
+.live-header__indicator::before, .live-header__indicator::after {
+  content: "";
+  position: absolute;
+  inset: 6px;                      /* 8 pt core */
+  border-radius: 50%;
+  background: #006341;
+}
+.live-header__indicator::after { animation: live-pulse 1.8s cubic-bezier(.2,.6,.3,1) infinite; }
+@keyframes live-pulse {
+  0%   { transform: scale(1);   opacity: .5; }
+  75%  { transform: scale(2.5); opacity: 0; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-header__indicator::after { animation: none; transform: scale(1.9); opacity: .2; }
+}
+.compact-header .hdr-bar { padding: 3px 15px 9px; }
+.idle-header .hdr-bar { padding: 8px 15px 8px; }
+.hdr-bar .progress-track { height: 4px; background: rgba(0,99,65,.16); }
+.progress-track__fill, .hdr-bar .progress-track__fill { background: #006341; }
+
+/* store view: empty blurred band where the hint sentence was */
+.shopping-hint { height: 76px; padding: 0; }
+
+/* read-only tick circle on the at-home trip view */
+.pickup--static { display: grid; place-items: center; flex: none; cursor: default; }
+
+/* the same soft band sits behind the bottom button on every list screen */
+.algo-screen:has(.shopping-list) .bottom-action::before {
+  top: -36px;
+  background: linear-gradient(180deg, rgba(242,242,247,0), rgba(242,242,247,.97) 46px);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 42px);
+  mask-image: linear-gradient(180deg, transparent, #000 42px);
+}
