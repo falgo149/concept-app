@@ -642,25 +642,60 @@ svg.icon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:roun
 </style>
 <style id="lg-tweaks">
 /* ==========================================================================
-   Lock screen (state 19): wallpaper + clear Liquid Glass Live Activity.
+   Lock screen (state 19): animated wallpaper + clear Liquid Glass Live Activity.
    Shared by the Liquid Glass build and the Plain build. CSS only, no image file.
+   Two layers of soft colour drift slowly behind the widget, so the glass shows
+   what passes underneath it.
    ========================================================================== */
 .lock-screen {
-  background:
-    radial-gradient(120% 55% at 50% 116%, rgba(206,240,120,.95) 0, rgba(150,220,110,.55) 32%, rgba(150,220,110,0) 62%),   /* light rising from the bottom */
-    radial-gradient(90% 55% at 0% 78%, rgba(22,163,134,.9) 0, rgba(22,163,134,0) 65%),         /* teal, left */
-    radial-gradient(80% 50% at 105% 62%, rgba(143,217,106,.75) 0, rgba(143,217,106,0) 62%),    /* lime, right */
-    radial-gradient(70% 40% at 20% 0%, rgba(38,211,103,.35) 0, rgba(38,211,103,0) 70%),        /* soft top light */
-    linear-gradient(170deg, #0F6E4C 0%, #0A5740 38%, #073A2C 100%);
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(170deg, #0F6E4C 0%, #0A5740 38%, #073A2C 100%);
 }
+.lock-screen::before, .lock-screen::after {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+.lock-screen::before {            /* upper lights */
+  background:
+    radial-gradient(38% 30% at 28% 30%, rgba(38,211,103,.55), rgba(38,211,103,0) 70%),
+    radial-gradient(34% 28% at 72% 60%, rgba(165,228,113,.70), rgba(165,228,113,0) 70%);
+  animation: lock-wall-a 11s ease-in-out infinite alternate;
+}
+.lock-screen::after {             /* lower lights, the ones that pass behind the widget */
+  background:
+    radial-gradient(30% 24% at 35% 72%, rgba(22,190,160,.90), rgba(22,190,160,0) 70%),
+    radial-gradient(28% 22% at 64% 80%, rgba(190,232,110,.82), rgba(190,232,110,0) 70%),
+    radial-gradient(22% 18% at 50% 60%, rgba(255,255,255,.16), rgba(255,255,255,0) 70%);
+  animation: lock-wall-b 8s ease-in-out infinite alternate;
+}
+@keyframes lock-wall-a {
+  0%   { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate3d(7%, 5%, 0) rotate(22deg) scale(1.12); }
+  100% { transform: translate3d(-3%, 9%, 0) rotate(-14deg) scale(1.04); }
+}
+@keyframes lock-wall-b {
+  0%   { transform: translate3d(7%, 5%, 0) rotate(0deg) scale(1.08); }
+  50%  { transform: translate3d(-9%, -3%, 0) rotate(-24deg) scale(1); }
+  100% { transform: translate3d(4%, -7%, 0) rotate(18deg) scale(1.16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lock-screen::before, .lock-screen::after { animation: none; }
+}
+.lock-screen .lock-date, .lock-screen .lock-clock { text-shadow: 0 1px 14px rgba(0,40,28,.28); }
+
 /* Clear Liquid Glass, not frosted: almost no fill and almost no blur, so the wallpaper shows straight
    through. A light edge and a faint dark tint keep the white text readable. */
 .lock-screen .live-activity {
   background:
     linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 42%, rgba(255,255,255,.07) 100%),
-    rgba(6,46,34,.20);
-  -webkit-backdrop-filter: blur(2px) saturate(170%);
-  backdrop-filter: blur(2px) saturate(170%);
+    rgba(6,46,34,.24);
+  -webkit-backdrop-filter: blur(2px) saturate(175%);
+  backdrop-filter: blur(2px) saturate(175%);
   box-shadow:
     inset 0 0 0 1px rgba(255,255,255,.26),
     inset 0 1.5px 0 rgba(255,255,255,.55),
@@ -668,10 +703,11 @@ svg.icon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:roun
     inset 0 0 18px rgba(255,255,255,.08),
     0 12px 32px rgba(0,0,0,.22);
   color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0,40,28,.30);
 }
 .lock-screen .activity-brand { color: rgba(255,255,255,.92); }
 .lock-screen .activity-title { color: #FFFFFF; }
-.lock-screen .activity-count { color: rgba(255,255,255,.82); }
+.lock-screen .activity-count { color: rgba(255,255,255,.84); }
 .lock-screen .progress-track { background: rgba(255,255,255,.26); }
 .lock-screen .activity-brand img { border-radius: 50%; }   /* plain build: the live icon file has a square backing */
 

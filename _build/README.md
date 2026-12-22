@@ -17,6 +17,12 @@ Rebuild from this folder:
 python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Liquid_Glass.html --css glass.css --js glass.js --tweak-css tweaks.css lock-wallpaper.css --reweight --asset couponEditorialV3=assets/couponCutout.webp --title "Algo1 App Clip · Liquid Glass"
 ```
 
+The edge-to-edge list version is the same build with one more stylesheet, `list-edge.css`:
+
+```
+python build.py --src ../Algo1_App_Clip_Native_Proposal.html --out ../Algo1_App_Clip_Liquid_Glass_Edge.html --css glass.css --js glass.js --tweak-css tweaks.css lock-wallpaper.css list-edge.css --reweight --asset couponEditorialV3=assets/couponCutout.webp --title "Algo1 App Clip · Liquid Glass, edge-to-edge list"
+```
+
 The Plain version is the original design plus the lock screen wallpaper only:
 
 ```

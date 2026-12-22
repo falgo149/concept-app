@@ -85,6 +85,21 @@ try {
     return '<li class="product-row ' + (isPicked ? "product-row--picked" : "") + '" data-product="' + p.id + '"><img class="product-row__image" src="' + ASSETS[p.img] + '" alt=""><div class="product-row__details"><div class="product-row__name">' + esc(p.name) + '</div><div class="product-row__meta">' + esc(meta) + '</div>' + (isPicked ? '<div class="product-row__picked-by">Picked by Shariq</div>' : '') + '</div>' + control + '</li>';
   };
 
+  /* Coupon (15, 16, 17): a drawn ticket card instead of the picture. Same words as before:
+     the heading sits at the top of the card and the caption on the tear-off stub. */
+  const SCISSORS = '<svg class="coupon-card__scissors" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="2.8"/><circle cx="5.5" cy="17.5" r="2.8"/><path d="M7.9 8.3 21 17.5M7.9 15.7 21 6.5"/></svg>';
+  coupon = function (id) {
+    const heading = id === "15" ? "Download offer" : "Your coupon";
+    const description = id === "15" ? "Download Algo1 to clip your coupon." : id === "16" ? "Ready to clip" : "For " + (firstName || "Laura");
+    return '<figure class="coupon-visual ' + (id === "16" ? "compact" : id === "17" ? "saved" : "") + '">' +
+      '<div class="coupon-card">' +
+        '<div class="coupon-card__main"><div class="coupon-card__overline">' + heading + '</div>' +
+        '<div class="coupon-card__value" role="img" aria-label="$3 off"><span class="cur" aria-hidden="true">$</span><span class="num" aria-hidden="true">3</span><span class="off" aria-hidden="true">off</span></div></div>' +
+        '<div class="coupon-card__tear" aria-hidden="true">' + SCISSORS + '</div>' +
+        '<figcaption class="coupon-card__stub">' + esc(description) + '</figcaption>' +
+      '</div></figure>';
+  };
+
   const baseRender = render;
   render = function (keepScroll = false) {
     baseRender(keepScroll);

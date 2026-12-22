@@ -129,3 +129,99 @@
 }
 .tally button { flex: 1; width: auto; height: 44px; margin: -5px 0; color: #13131B; }
 .tally span { min-width: 20px; height: 20px; border-radius: 0; background: none; color: #13131B; font-size: 15px; font-weight: 400; line-height: 20px; }
+
+/* ---------- coupon (15, 16, 17): a drawn ticket card ----------
+   Big rounded ticket with side notches, a dashed tear line with scissors travelling along it,
+   and a slow shine. Heading on top, value in the middle, caption on the stub. */
+.algo-screen:has(.offer-layout) {
+  background: radial-gradient(75% 36% at 50% 42%, rgba(165,228,113,.22), rgba(255,255,255,0) 72%), #FFFFFF;
+}
+.coupon-visual {
+  display: flex;
+  justify-content: center;
+  filter: drop-shadow(0 22px 26px rgba(0,80,52,.28)) drop-shadow(0 4px 8px rgba(0,0,0,.08));
+}
+.coupon-card {
+  --tear: 262px;                /* where the stub tears off */
+  --notch: 13px;
+  position: relative;
+  width: 300px; height: 352px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  border-radius: 34px;
+  color: #FFFFFF;
+  background:
+    radial-gradient(90% 60% at 88% 0%, rgba(165,228,113,.42), rgba(165,228,113,0) 62%),
+    radial-gradient(80% 60% at 0% 100%, rgba(22,163,134,.45), rgba(22,163,134,0) 65%),
+    linear-gradient(150deg, #0C8257 0%, #006341 48%, #04482F 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1.5px 0 rgba(255,255,255,.45);
+  -webkit-mask:
+    radial-gradient(circle at 0 var(--tear), transparent var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% var(--tear), transparent var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 var(--tear), transparent var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% var(--tear), transparent var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
+}
+.coupon-card::after {            /* slow shine */
+  content: "";
+  position: absolute; inset: -40% -70%;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 44%, rgba(255,255,255,.20) 50%, rgba(255,255,255,0) 56%);
+  transform: translateX(-55%);
+  animation: coupon-shine 5s ease-in-out infinite;
+  pointer-events: none;
+}
+.coupon-card__main {
+  flex: none;
+  height: var(--tear);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 22px 20px 0;
+}
+.coupon-card__overline { font-size: 13px; font-weight: 400; line-height: 18px; letter-spacing: .2px; color: rgba(255,255,255,.78); }
+.coupon-card__value {
+  margin: auto 0;
+  display: flex; align-items: flex-start; justify-content: center;
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-weight: 400;
+  line-height: 1;
+}
+.coupon-card__value .num { font-size: 136px; letter-spacing: -3px; }
+.coupon-card__value .cur { margin: 20px 4px 0 0; font-size: 44px; opacity: .92; }
+.coupon-card__value .off { align-self: flex-end; margin: 0 0 22px 8px; font-size: 44px; }
+.coupon-card__tear {
+  position: absolute;
+  left: calc(var(--notch) + 9px); right: calc(var(--notch) + 9px);
+  top: var(--tear);
+  border-top: 2px dashed rgba(255,255,255,.42);
+}
+.coupon-card__scissors {
+  position: absolute; top: -12px; left: 0;
+  width: 22px; height: 22px;
+  color: #FFFFFF;
+  animation: coupon-snip 3.8s cubic-bezier(.45,0,.55,1) infinite;
+}
+.coupon-card__stub {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 26px;
+  text-align: center;
+  font-size: 15px; font-weight: 400; line-height: 20px;
+  color: rgba(255,255,255,.94);
+}
+/* 16: shorter card above the name form */
+.coupon-visual.compact .coupon-card { --tear: 112px; --notch: 10px; width: 333px; height: 156px; border-radius: 28px; }
+.coupon-visual.compact .coupon-card__main { padding-top: 12px; }
+.coupon-visual.compact .coupon-card__value .num { font-size: 72px; letter-spacing: -1.5px; }
+.coupon-visual.compact .coupon-card__value .cur { margin: 10px 3px 0 0; font-size: 26px; }
+.coupon-visual.compact .coupon-card__value .off { margin: 0 0 11px 6px; font-size: 26px; }
+.coupon-visual.compact .coupon-card__stub { font-size: 13px; line-height: 18px; }
+@keyframes coupon-shine { 0%, 55% { transform: translateX(-55%); } 100% { transform: translateX(55%); } }
+@keyframes coupon-snip {
+  0%   { left: 0; opacity: 0; }
+  12%  { opacity: 1; }
+  80%  { left: calc(100% - 22px); opacity: 1; }
+  100% { left: calc(100% - 22px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coupon-card::after { animation: none; }
+  .coupon-card__scissors { animation: none; left: 0; opacity: 1; }
+}

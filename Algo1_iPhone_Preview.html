@@ -78,6 +78,7 @@
   <p class="sub">iPhone 16 Pro · 393 × 852 pt · tap inside the phone or pick a state</p>
   <div class="seg" role="group" aria-label="Design version">
     <button type="button" id="ver-lg" data-file="Algo1_App_Clip_Liquid_Glass.html" aria-pressed="false">Liquid Glass</button>
+    <button type="button" id="ver-edge" data-file="Algo1_App_Clip_Liquid_Glass_Edge.html" aria-pressed="false">Edge list</button>
     <button type="button" id="ver-orig" data-file="Algo1_App_Clip_Plain.html" aria-pressed="false">Plain</button>
   </div>
   <p class="eyebrow">Storyboard states</p>
@@ -119,7 +120,7 @@
   function setVersion(file){
     segButtons.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.file===file)));
     const id=current||'03';
-    if(!app.getAttribute('src').startsWith(file)) app.src=file+'#'+id;
+    if(app.getAttribute('src').split('#')[0]!==file) app.src=file+'#'+id;
   }
   segButtons.forEach(b=>b.addEventListener('click',()=>setVersion(b.dataset.file)));
   (async()=>{
@@ -127,7 +128,7 @@
     let file=orig;
     try{ const r=await fetch(lg,{method:'HEAD'}); if(r.ok) file=lg; }catch(e){}
     const wanted=new URLSearchParams(location.search).get('v');
-    if(wanted==='orig') file=orig; else if(wanted==='lg') file=lg;
+    if(wanted==='orig') file=orig; else if(wanted==='lg') file=lg; else if(wanted==='edge') file='Algo1_App_Clip_Liquid_Glass_Edge.html';
     setVersion(file);
   })();
   /* fit the phone to the window */

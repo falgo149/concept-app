@@ -1,0 +1,26 @@
+/* ==========================================================================
+   Edge-to-edge list version. Same Liquid Glass design as the main build; only
+   the shopping list changes: rows run the full width of the screen on white
+   instead of sitting in rounded cards, with 20 pt of space left and right.
+   ========================================================================== */
+:root { --grouped: #FFFFFF; --edge-pad: 20px; }
+
+.shopping-list, .shopping-list.is-watch { padding-left: 0; padding-right: 0; }
+.shopping-context, .is-watch .shopping-context { padding: 0 var(--edge-pad); }
+.category__heading, .is-watch .category__heading { padding: 0 var(--edge-pad); }
+.category__items { border-radius: 0; padding: 0 var(--edge-pad); background: #FFFFFF; }
+
+/* separators start at the text column and run out to the right edge of the screen */
+.product-row:not(:last-child)::after, .is-watch .product-row:not(:last-child)::after { right: -12px; }
+
+/* one thin full-width line closes each group, so groups still read as groups without cards */
+.category + .category { margin-top: 0; padding-top: 20px; }
+.category:not(:last-child) { padding-bottom: 8px; border-bottom: 1px solid #E4E4E4; }
+
+/* the "Laura added oat milk" notice needs its own tint now that the canvas is white */
+.addition-notice { margin: 0 var(--edge-pad) 16px; border-radius: 16px; background: #F2F2F7; }
+
+/* fade behind the bottom button matches the white canvas */
+.algo-screen:has(.shopping-list) .bottom-action::before {
+  background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.97) 46px);
+}
