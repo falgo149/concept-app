@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo1 — App Clip · iPhone preview</title>
+<style>
+  :root { --bezel:#1c1c1e; --edge:#3a3a3c; --bg1:#0b1f17; --bg2:#16352a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body {
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+    color:#e8efeb; background:radial-gradient(1200px 800px at 30% 20%, var(--bg2), var(--bg1) 70%);
+    display:grid; grid-template-columns:1fr 320px; min-height:100vh; overflow:hidden;
+  }
+  .stage { display:grid; place-items:center; padding:24px; }
+  /* iPhone 16 Pro: 393 × 852 pt screen, ~19.5:9, 55pt corner radius */
+  .phone {
+    position:relative; width:433px; height:892px; border-radius:68px; background:var(--bezel);
+    box-shadow:0 0 0 2px var(--edge), 0 0 0 3px #0a0a0a, 0 40px 90px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06);
+    transform-origin:center center; flex:none;
+  }
+  .phone::before { /* side buttons */
+    content:""; position:absolute; left:-5px; top:190px; width:3px; height:34px; background:var(--edge); border-radius:2px 0 0 2px;
+    box-shadow:0 70px 0 0 var(--edge), 0 130px 0 0 var(--edge), 0 130px 0 0 var(--edge);
+  }
+  .btn-l1,.btn-l2,.btn-r { position:absolute; width:3px; background:var(--edge); }
+  .btn-l1 { left:-5px; top:250px; height:62px; border-radius:2px 0 0 2px; }
+  .btn-l2 { left:-5px; top:325px; height:62px; border-radius:2px 0 0 2px; }
+  .btn-r  { right:-5px; top:280px; height:92px; border-radius:0 2px 2px 0; }
+  .screen {
+    position:absolute; left:20px; top:20px; width:393px; height:852px; border-radius:50px; overflow:hidden; background:#fff;
+  }
+  .screen iframe { display:block; border:0; width:393px; height:852px; overflow:hidden; }
+  .island {
+    position:absolute; left:50%; top:31px; transform:translateX(-50%); width:124px; height:36px; border-radius:20px; background:#000;
+    pointer-events:none; transition:opacity .2s;
+  }
+  .island.hidden { opacity:0; }
+  .home { position:absolute; left:50%; bottom:28px; transform:translateX(-50%); width:139px; height:5px; border-radius:3px; background:rgba(0,0,0,.85); pointer-events:none; mix-blend-mode:multiply; opacity:.75; }
+  .glare { position:absolute; inset:20px; border-radius:50px; pointer-events:none; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+
+  aside { padding:34px 28px; border-left:1px solid rgba(255,255,255,.08); background:rgba(0,0,0,.25); backdrop-filter:blur(10px); overflow:auto; }
+  h1 { margin:0 0 4px; font-size:20px; font-weight:700; letter-spacing:-.2px; }
+  .sub { margin:0 0 26px; font-size:13px; color:#9fb3aa; }
+  .eyebrow { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#8fa89d; margin:0 0 10px; }
+  .screens { list-style:none; margin:0 0 18px; padding:0; display:flex; flex-direction:column; gap:3px; }
+  .screens button {
+    width:100%; display:flex; gap:12px; align-items:center; padding:9px 12px; border:0; border-radius:10px; background:transparent; color:#d7e3dd; font:inherit; font-size:14px; text-align:left; cursor:pointer;
+  }
+  .screens button:hover { background:rgba(255,255,255,.07); }
+  .screens button[aria-current="true"] { background:#26D367; color:#0b1f17; font-weight:600; }
+  .screens .num { font-variant-numeric:tabular-nums; width:30px; color:inherit; opacity:.7; font-size:12px; }
+  .nav { display:flex; gap:8px; position:sticky; bottom:0; padding-top:12px; background:linear-gradient(transparent, rgba(0,0,0,.4) 30%); }
+  .nav button { flex:1; height:42px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.08); color:#fff; font:inherit; font-size:14px; cursor:pointer; }
+  .nav button:hover { background:rgba(255,255,255,.16); }
+  .nav button:disabled { opacity:.35; cursor:default; }
+  .seg { display:flex; gap:4px; padding:4px; border-radius:12px; background:rgba(255,255,255,.08); margin:0 0 22px; }
+  .seg button { flex:1; height:34px; border:0; border-radius:9px; background:transparent; color:#c9d6d0; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:#fff; color:#0b1f17; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .hint { font-size:12px; color:#8fa89d; line-height:1.5; margin:16px 0 0; }
+  kbd { font:inherit; font-size:11px; padding:1px 5px; border:1px solid rgba(255,255,255,.25); border-radius:4px; }
+  @media (max-width:900px) { body { grid-template-columns:1fr; overflow:auto; } aside { border-left:0; border-top:1px solid rgba(255,255,255,.08); } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="btn-l1"></div><div class="btn-l2"></div><div class="btn-r"></div>
+    <div class="screen"><iframe id="app" title="Algo1 App Clip prototype" src="Algo1_App_Clip_Plain.html#03"></iframe></div>
+    <div class="island" id="island"></div>
+    <div class="home"></div>
+    <div class="glare"></div>
+  </div>
+</div>
+<aside>
+  <h1>Algo1 · App Clip flow</h1>
+  <p class="sub">iPhone 16 Pro · 393 × 852 pt · tap inside the phone or pick a state</p>
+  <div class="seg" role="group" aria-label="Design version">
+    <button type="button" id="ver-lg" data-file="Algo1_App_Clip_Liquid_Glass.html" aria-pressed="false">Liquid Glass</button>
+    <button type="button" id="ver-orig" data-file="Algo1_App_Clip_Plain.html" aria-pressed="false">Plain</button>
+  </div>
+  <p class="eyebrow">Storyboard states</p>
+  <ul class="screens" id="list"></ul>
+  <div class="nav">
+    <button id="prev" type="button">‹ Previous</button>
+    <button id="next" type="button">Next ›</button>
+  </div>
+  <p class="hint">Keyboard: <kbd>←</kbd> <kbd>→</kbd> to step, <kbd>R</kbd> to restart. The in-screen actions still work for the live demo.</p>
+</aside>
+<script>
+  const SCREENS=[["03","Live trip / choose role"],["04","At home / expanded"],["05","At home / collapsed"],["06","In store / expanded"],["07","In store / collapsed"],["08","Idle / first-time join"],["09","Idle / shared list"],["10","Add item / entry"],["10B","Add item / products added"],["11","First add / name"],["12","At home / item added"],["13","Shopper receives addition"],["14","Idle / item added"],["15","Offers / one coupon"],["16","Full app / first coupon clip"],["17","Full app / saved name"],["18","Start Lock Screen follow"],["19","Lock Screen / Live Activity"],["20","Return to live trip"],["21","Shop complete"]];
+  const app=document.getElementById("app"), list=document.getElementById("list"), prev=document.getElementById("prev"), next=document.getElementById("next"), island=document.getElementById("island");
+  let current="03";
+  list.innerHTML=SCREENS.map(([id,name])=>`<li><button type="button" data-id="${id}"><span class="num">${id}</span><span>${name}</span></button></li>`).join("");
+  function routeOf(){ return (app.contentWindow.location.hash.slice(1)||"03").toUpperCase(); }
+  function goto(id){ app.contentWindow.location.hash=id; }
+  function sync(){
+    current=routeOf();
+    list.querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.id===current));
+    const i=SCREENS.findIndex(s=>s[0]===current); prev.disabled=i<=0; next.disabled=i>=SCREENS.length-1;
+    island.classList.toggle("hidden",current==="20"); /* screen 20 draws its own Live Activity island */
+    document.title="Algo1 — "+current+" · "+(SCREENS[i]||[,""])[1];
+  }
+  function step(d){ const i=SCREENS.findIndex(s=>s[0]===current)+d; if(SCREENS[i]) goto(SCREENS[i][0]); }
+  list.addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) goto(b.dataset.id); });
+  prev.onclick=()=>step(-1); next.onclick=()=>step(1);
+  document.addEventListener("keydown",e=>{ if(e.key==="ArrowLeft")step(-1); if(e.key==="ArrowRight")step(1); if(e.key.toLowerCase()==="r")goto("03"); });
+  app.addEventListener("load",()=>{
+    const d=app.contentDocument, st=d.createElement("style");
+    st.textContent=`html,body{overflow:hidden!important;height:852px!important;width:393px!important;scrollbar-width:none!important}
+      body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important}
+      .review-panel{display:none!important}.workspace{display:block!important}`;
+    d.head.appendChild(st);
+    app.contentWindow.addEventListener("hashchange",sync); sync();
+  });
+  /* version switch: swap the iframe file, keep the current state */
+  const segButtons=[...document.querySelectorAll('.seg button')];
+  function setVersion(file){
+    segButtons.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.file===file)));
+    const id=current||'03';
+    if(!app.getAttribute('src').startsWith(file)) app.src=file+'#'+id;
+  }
+  segButtons.forEach(b=>b.addEventListener('click',()=>setVersion(b.dataset.file)));
+  (async()=>{
+    const lg='Algo1_App_Clip_Liquid_Glass.html', orig='Algo1_App_Clip_Plain.html';
+    let file=orig;
+    try{ const r=await fetch(lg,{method:'HEAD'}); if(r.ok) file=lg; }catch(e){}
+    const wanted=new URLSearchParams(location.search).get('v');
+    if(wanted==='orig') file=orig; else if(wanted==='lg') file=lg;
+    setVersion(file);
+  })();
+  /* fit the phone to the window */
+  function fit(){ const s=Math.min(1,(innerHeight-48)/892,(document.querySelector(".stage").clientWidth-48)/433); document.getElementById("phone").style.transform=`scale(${s})`; }
+  addEventListener("resize",fit); fit();
+</script>
+</body>
+</html>
