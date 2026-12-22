@@ -4,7 +4,7 @@
      header's "8 of 12 picked up" matches the rows. Oat milk from Laura still arrives as item 13.
    - Collapsed states 05 / 07 keep every row and scroll the list instead of removing rows.
    - State 20 ("9 of 13") shows one more picked row so the rows match the count.
-   - The idle household list (08 / 09 / 14) is unchanged.
+   - The idle household list (08 / 09 / 14) has 11 items, so it scrolls under the header widget.
    New products have no photos yet and use the prototype's existing generic image. To supply one:
      python build.py ... --asset yogurt=photo.png
    keys: yogurt cheddar butter sourcream eggwhites banana tomato spinach */
@@ -25,11 +25,14 @@ try {
     if (!ASSETS[p.img]) ASSETS[p.img] = ASSETS[p.category === "Fresh Fruit & Veg" ? "avocados" : "oat"];
   }
   const LIVE_ORDER = ["milk", "yogurt", "cheddar", "butter", "sourcream", "egg", "eggwhites", "avocado", "banana", "tomato", "spinach", "bread"];
+  /* Idle household list (08 / 09 / 14): 11 items, so it is long enough to scroll under the header widget. */
+  const IDLE_ORDER = ["oat", "milk", "yogurt", "butter", "egg", "eggwhites", "avocado", "banana", "tomato", "spinach", "bread"];
+  const IDLE_BY_LAURA = ["oat", "yogurt", "banana", "spinach"];
   const CATEGORY_IDS = { "Dairy": "dairy", "Eggs": "eggs", "Fresh Fruit & Veg": "fruit", "Breads & Baked Goods": "bread", "Food Cupboard": "cupboard" };
 
   /* Same markup as the prototype's listHTML; only the row source changes. */
   listHTML = function ({ watch = false, active = true, context = "", notice = false, includeOat = false, idle = false, collapsed = false, confirmed = false } = {}) {
-    let rows = idle ? [{ ...items.oat, by: "Laura" }, items.egg, items.avocado, items.bread] : LIVE_ORDER.map(id => items[id]);
+    let rows = idle ? IDLE_ORDER.map(id => IDLE_BY_LAURA.includes(id) ? { ...items[id], by: "Laura" } : items[id]) : LIVE_ORDER.map(id => items[id]);
     if (includeOat && !idle) rows.splice(1, 0, { ...items.oat, by: firstName || "Laura" });
     if (extra.length) {
       for (const p of extra) { const at = rows.findIndex(i => i.id === p.id); if (at >= 0) rows[at] = { ...rows[at], ...p }; else rows.push(p); }

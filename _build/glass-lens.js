@@ -1,5 +1,6 @@
 /* Lens glass: refraction with colour dispersion.
-   Used on the Lock Screen live card and on the "Shopping live" header widget (tall and short).
+   Used on the Lock Screen live card and on the header widget: "Shopping live" tall and short,
+   and the idle "household" one.
    A displacement map bends whatever passes under the widget's edge, and bends blue a little
    further than red. That difference is the coloured fringe of real glass. The centre of the
    widget is left untouched, so there is no frost and no blur.
@@ -18,7 +19,7 @@
     frost: 0,          // blur, 0 to 100. 0 = clear
     splay: 100         // how far in from the edge the bend reaches, 0 to 100
   };
-  var TARGETS = ".lock-screen .live-activity, .live-header .hdr-bar";
+  var TARGETS = ".lock-screen .live-activity, .hdr-bar";
 
   var root = document.documentElement;
   root.style.setProperty("--lg-light-angle", (90 - GLASS.light) + "deg");

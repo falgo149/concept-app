@@ -1,11 +1,12 @@
 /* ==========================================================================
-   "Shopping live" header widget as clear lens glass (tall and short).
+   Header widget as clear lens glass: "Shopping live" tall and short, and the
+   idle "household" one.
    Same Glass settings as the Lock Screen live card (glass-lens.js): the edge
    bends and colour-splits what is behind it, the centre is clear, no frost,
    no border. Type and the progress line turn white, as on the lock card.
    Only active while the html element has the class lg-lens-on, so:
      switch off, or a browser without the lens  ->  the frosted bar as before.
-   The idle "household" bar is not changed.
+   On the green live hero the type is white. On the light idle hero it stays dark.
    ========================================================================== */
 
 /* Hero: solid green down to the widget's bottom edge, then a short dissolve that ends where the list starts */
@@ -101,4 +102,56 @@
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
   box-shadow: none;
+}
+
+/* ---------- idle "household" widget: the same glass on the light hero, dark type ---------- */
+.lg-lens-on .idle-header::before {
+  height: calc(var(--bar-top) + var(--bar-h) + 16px);
+  background: linear-gradient(180deg, rgba(227,245,216,.96) 0, rgba(227,245,216,.92) calc(100% - 30px), rgba(227,245,216,0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+}
+.lg-lens-on .idle-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: calc(var(--bar-top) + var(--bar-h) + 30px);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(22px 16px at 54% 66%, rgba(255,255,255,.95), rgba(255,255,255,0) 72%),
+    radial-gradient(96px 58px at 24% 72%, rgba(38,211,103,.34), rgba(38,211,103,0) 70%),
+    radial-gradient(116px 62px at 78% 60%, rgba(22,190,160,.30), rgba(22,190,160,0) 70%),
+    repeating-linear-gradient(118deg, rgba(255,255,255,0) 0 47px, rgba(255,255,255,.62) 56px, rgba(255,255,255,0) 65px);
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+  animation: hero-light 12s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-lens-on .idle-header::after { animation: none; }
+}
+.lg-lens-on .idle-header .hdr-bar {
+  background: rgba(255,255,255,.14);
+  -webkit-backdrop-filter: none;
+          backdrop-filter: var(--lg-lens, blur(0px)) saturate(135%);
+  box-shadow: 0 10px 28px rgba(0,70,40,.12);
+}
+.lg-lens-on .idle-header .hdr-bar::before {
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  opacity: var(--lg-light, .8);
+  background: linear-gradient(var(--lg-light-angle, 135deg),
+    rgba(255,255,255,1) 0%, rgba(255,255,255,.36) 12%, rgba(255,255,255,0) 30%,
+    rgba(255,255,255,0) 72%, rgba(255,255,255,.24) 89%, rgba(255,255,255,.72) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.lg-lens-on .idle-header .hdr-bar .header-pill--offers .header-pill__surface {
+  background: rgba(255,255,255,.50);
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  box-shadow: 0 2px 8px rgba(0,70,40,.08);
 }
