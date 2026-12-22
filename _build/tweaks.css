@@ -68,3 +68,7 @@
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 42px);
   mask-image: linear-gradient(180deg, transparent, #000 42px);
 }
+
+/* lock widget on clear glass: white progress and white live dot, since dark green would vanish on the wallpaper */
+.lock-screen .progress-track__fill { background: #FFFFFF; }
+.lock-screen .live-header__indicator::before, .lock-screen .live-header__indicator::after { background: #FFFFFF; }
