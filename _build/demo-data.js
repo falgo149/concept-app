@@ -4,7 +4,7 @@
      header's "8 of 12 picked up" matches the rows. Oat milk from Laura still arrives as item 13.
    - Collapsed states 05 / 07 keep every row and scroll the list instead of removing rows.
    - State 20 ("9 of 13") shows one more picked row so the rows match the count.
-   - The idle household list (08 / 09 / 14) has 11 items, so it scrolls under the header widget.
+   - The idle household list (08 / 09 / 14) has 20 items, so it scrolls under the header widget.
    New products have no photos yet and use the prototype's existing generic image. To supply one:
      python build.py ... --asset yogurt=photo.png
    keys: yogurt cheddar butter sourcream eggwhites banana tomato spinach */
@@ -25,8 +25,22 @@ try {
     if (!ASSETS[p.img]) ASSETS[p.img] = ASSETS[p.category === "Fresh Fruit & Veg" ? "avocados" : "oat"];
   }
   const LIVE_ORDER = ["milk", "yogurt", "cheddar", "butter", "sourcream", "egg", "eggwhites", "avocado", "banana", "tomato", "spinach", "bread"];
-  /* Idle household list (08 / 09 / 14): 11 items, so it is long enough to scroll under the header widget. */
-  const IDLE_ORDER = ["oat", "milk", "yogurt", "butter", "egg", "eggwhites", "avocado", "banana", "tomato", "spinach", "bread"];
+  /* Idle household list (08 / 09 / 14): 20 items, so there is plenty to scroll under the header widget.
+     The seven below appear only there, so the live trip's counts (8 of 12, 9 of 13) still match its rows. */
+  const IDLE_ITEMS = {
+    apples:   { id: "apples",   name: "Apples",      category: "Fresh Fruit & Veg",    qty: 6, unit: "6 loose",  by: "Laura",  picked: false, img: "apples" },
+    carrots:  { id: "carrots",  name: "Carrots",     category: "Fresh Fruit & Veg",    qty: 1, unit: "1 bag",    by: "Shariq", picked: false, img: "carrots" },
+    bagels:   { id: "bagels",   name: "Bagels",      category: "Breads & Baked Goods", qty: 1, unit: "1 pack",   by: "Laura",  picked: false, img: "bagels" },
+    penne:    { id: "penne",    name: "Penne pasta", category: "Food Cupboard",        qty: 2, unit: "2 packs",  by: "Shariq", picked: false, img: "penne" },
+    rice:     { id: "rice",     name: "Basmati rice", category: "Food Cupboard",       qty: 1, unit: "1 bag",    by: "Shariq", picked: false, img: "rice" },
+    oliveoil: { id: "oliveoil", name: "Olive oil",   category: "Food Cupboard",        qty: 1, unit: "1 bottle", by: "Laura",  picked: false, img: "oliveoil" },
+    cereal:   { id: "cereal",   name: "Cereal",      category: "Food Cupboard",        qty: 1, unit: "1 box",    by: "Shariq", picked: false, img: "cereal" }
+  };
+  Object.assign(items, IDLE_ITEMS);
+  for (const p of Object.values(IDLE_ITEMS)) {
+    if (!ASSETS[p.img]) ASSETS[p.img] = ASSETS[p.category === "Fresh Fruit & Veg" ? "avocados" : "oat"];
+  }
+  const IDLE_ORDER = ["oat", "milk", "yogurt", "cheddar", "butter", "sourcream", "egg", "eggwhites", "avocado", "banana", "tomato", "spinach", "apples", "carrots", "bread", "bagels", "penne", "rice", "oliveoil", "cereal"];
   const IDLE_BY_LAURA = ["oat", "yogurt", "banana", "spinach"];
   const CATEGORY_IDS = { "Dairy": "dairy", "Eggs": "eggs", "Fresh Fruit & Veg": "fruit", "Breads & Baked Goods": "bread", "Food Cupboard": "cupboard" };
 
@@ -101,6 +115,23 @@ try {
         '<div class="coupon-card__tear" aria-hidden="true">' + SCISSORS + '</div>' +
         '<figcaption class="coupon-card__stub">' + esc(description) + '</figcaption>' +
       '</div></figure>';
+  };
+
+  /* Shop complete (21): the same words, set as a glass medallion, the title, and a summary card
+     with the two counts and the trip's progress line. Styled in complete.css. */
+  complete = function () {
+    return status(true) + '<div class="completion">' +
+      '<div class="completion-badge"><span class="completion-ring" aria-hidden="true"></span><span class="completion-ring" aria-hidden="true"></span>' +
+        '<div class="completion-icon"><svg aria-hidden="true" viewBox="0 0 48 48"><path pathLength="1" d="M12 25.5 20.5 34 36.5 15.5"/></svg></div></div>' +
+      '<h1>Shop complete</h1>' +
+      '<div class="completion-card">' +
+        '<div class="completion-stats">' +
+          '<div class="completion-stat"><span class="completion-stat__num">9</span><span class="completion-stat__label">of 13 picked up</span></div>' +
+          '<div class="completion-stat"><span class="completion-stat__num">4</span><span class="completion-stat__label">items still needed</span></div>' +
+        '</div>' +
+        '<div class="progress-track" role="img" aria-label="9 of 13 picked up"><span class="progress-track__fill" style="width:69.23%"></span></div>' +
+      '</div></div>' +
+      '<div class="completion-action">' + action("Back to the household list", "back-household") + '</div>';
   };
 
   const baseRender = render;

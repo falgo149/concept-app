@@ -155,3 +155,38 @@
           backdrop-filter: none;
   box-shadow: 0 2px 8px rgba(0,70,40,.08);
 }
+
+/* ---------- hero light switched off (html has lg-hero-flat) ----------
+   Only the plain hero colour is left behind the widget. The scroll-edge wash shrinks to the status
+   bar, so rows pass under the glass in full view and the edge bends them. The glass takes a tint of
+   the hero colour to keep its own type readable while rows are underneath. The Lock Screen keeps
+   its wallpaper. */
+.lg-lens-on.lg-hero-flat .live-header::after,
+.lg-lens-on.lg-hero-flat .idle-header::after { display: none; }
+.lg-lens-on.lg-hero-flat .live-header::before,
+.lg-lens-on.lg-hero-flat .idle-header::before {
+  height: 56px;
+  -webkit-mask-image: linear-gradient(180deg, #000 34px, transparent 52px);
+          mask-image: linear-gradient(180deg, #000 34px, transparent 52px);
+}
+.lg-lens-on.lg-hero-flat .live-header::before { background: rgba(0,99,65,.94); }
+.lg-lens-on.lg-hero-flat .idle-header::before { background: rgba(227,245,216,.94); }
+/* a light frost (about 5 on the Figma Frost scale) only in this mode, on the header widgets only:
+   rows passing underneath go soft, so their text does not fight the widget's own type.
+   The blur runs first, then the lens bends the softened picture at the edge. */
+.lg-lens-on.lg-hero-flat .hdr-bar {
+  -webkit-backdrop-filter: none;
+          backdrop-filter: blur(5px) var(--lg-lens, blur(0px)) saturate(135%);
+}
+.lg-lens-on.lg-hero-flat .live-header .hdr-bar {
+  background: rgba(0,99,65,.66);
+  text-shadow: 0 1px 4px rgba(0,30,20,.60);
+}
+.lg-lens-on.lg-hero-flat .idle-header .hdr-bar { background: rgba(255,255,255,.62); }
+
+/* In this mode light rows can sit under the widget, where a white line on a pale track and a bare
+   white dot disappear. Both get a dark green backing, so they read on the green hero and on rows. */
+.lg-lens-on.lg-hero-flat .live-header .hdr-bar .progress-track { background: rgba(0,46,30,.58); }
+.lg-lens-on.lg-hero-flat .live-header .hdr-bar .live-header__indicator {
+  background: radial-gradient(circle at 50% 50%, rgba(0,46,30,.58) 0 8.5px, rgba(0,46,30,0) 9.5px);
+}

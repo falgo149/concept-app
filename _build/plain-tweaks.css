@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Plain version only: header spacing (client, 23 Dec 2026).
+   Plain version only (client, 23 Dec 2026): header spacing, then one colour system.
    The buttons sat 4 pt from the progress line and the live icon 6 pt from the
    screen edge. The header now grows with its content, the buttons have clear
    space above and below, and everything starts 15 pt from both sides, in line
@@ -24,3 +24,32 @@
 .idle-header { padding-bottom: 10px; }
 .idle-header__title { padding-top: 4px; }
 .idle-header__actions { margin-top: 2px; }
+
+/* read-only tick circle on the at-home trip view (rows come from demo-data.js) */
+.pickup--static { display: grid; place-items: center; flex: none; cursor: default; }
+
+/* ---------- one colour system ----------
+   The original mixed three greens for the main button (bright #26D367 on sheets and forms, lime on
+   the coupon pages, lime again in the white header) and a teal for the ticks.
+   Now: brand dark green #006341 is the main action on every light surface, with a white label.
+   Lime #A5E471 is only the highlight on the dark green header (Add item, progress line, live dot).
+   Pale green #E3F5D8 is the quiet fill (secondary buttons, picked ticks). */
+:root {
+  --primary-action: #006341;
+  --picked-symbol: #006341;
+  --picked-fill: #E3F5D8;
+  --completion-fill: #E3F5D8;
+  --completion-action: #E3F5D8;
+}
+.pill.primary, .offer-actions .pill.primary {
+  background: #006341;
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+}
+.idle-header .header-pill--add .header-pill__surface {
+  background: #006341;
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 5px rgba(0,0,0,.08);
+}

@@ -58,7 +58,8 @@
   .seg { display:flex; gap:4px; padding:4px; border-radius:12px; background:rgba(255,255,255,.08); margin:0 0 22px; }
   .seg button { flex:1; height:34px; padding:0 4px; border:0; border-radius:9px; background:transparent; color:#c9d6d0; font:inherit; font-size:12.5px; font-weight:600; white-space:nowrap; cursor:pointer; }
   .seg button[aria-pressed="true"] { background:#fff; color:#0b1f17; box-shadow:0 1px 3px rgba(0,0,0,.25); }
-  .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.08); margin:0 0 22px; }
+  .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.08); margin:0 0 8px; }
+  .toggle-row + .eyebrow { margin-top:22px; }
   .toggle-row__title { display:block; font-size:13px; font-weight:600; color:#e6efea; }
   .toggle-row__note { display:block; font-size:12px; color:#8fa89d; margin-top:2px; line-height:1.4; }
   .switch { flex:none; width:46px; height:28px; padding:0; border:0; border-radius:999px; background:rgba(255,255,255,.22); position:relative; cursor:pointer; transition:background .2s; }
@@ -92,6 +93,10 @@
   <div class="toggle-row">
     <div><span class="toggle-row__title">Liquid Glass effect</span><span class="toggle-row__note" id="glass-note">Shopping live widget and the Lock Screen card</span></div>
     <button type="button" class="switch" id="glass" role="switch" aria-checked="true" aria-label="Liquid Glass effect on the Shopping live widget and the Lock Screen card"></button>
+  </div>
+  <div class="toggle-row">
+    <div><span class="toggle-row__title">Live wallpaper in the header</span><span class="toggle-row__note" id="hero-note">Off: plain green. Scroll the list under the glass</span></div>
+    <button type="button" class="switch" id="hero" role="switch" aria-checked="true" aria-label="Live wallpaper behind the header widget"></button>
   </div>
   <p class="eyebrow">Storyboard states</p>
   <ul class="screens" id="list"></ul>
@@ -130,12 +135,21 @@
   });
   /* Liquid Glass effect on the Shopping live widget and the Lock Screen card: on by default, the switch turns it off and on */
   const glass=document.getElementById("glass"); let glassOn=true;
-  function sendGlass(){ try{ app.contentWindow.postMessage({type:"algo1-glass",on:glassOn},"*"); }catch(e){} }
+  const hero=document.getElementById("hero"); let heroOn=true;
+  function sendGlass(){ try{
+    app.contentWindow.postMessage({type:"algo1-glass",on:glassOn},"*");
+    app.contentWindow.postMessage({type:"algo1-hero-light",on:heroOn},"*");
+  }catch(e){} }
   glass.addEventListener("click",()=>{
-    glassOn=!glassOn; glass.setAttribute("aria-checked",String(glassOn)); sendGlass();
+    glassOn=!glassOn; glass.setAttribute("aria-checked",String(glassOn)); hero.disabled=!glassOn; sendGlass();
+  });
+  /* the drifting light behind the header widget only; the Lock Screen keeps its wallpaper */
+  hero.addEventListener("click",()=>{
+    heroOn=!heroOn; hero.setAttribute("aria-checked",String(heroOn)); sendGlass();
   });
   if(!(window.chrome || (navigator.userAgentData && navigator.userAgentData.brands.some(b=>/Chromium/i.test(b.brand))))){
     glass.disabled=true; document.getElementById("glass-note").textContent="Shows in Chrome or Edge on a computer";
+    hero.disabled=true;
   }
   /* version switch: swap the iframe file, keep the current state */
   const segButtons=[...document.querySelectorAll('.seg button')];

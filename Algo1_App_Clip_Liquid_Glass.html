@@ -1449,6 +1449,10 @@ html, body { line-height: 22px; }
 .tally button { flex: 1; width: auto; height: 44px; margin: -5px 0; color: #13131B; }
 .tally span { min-width: 20px; height: 20px; border-radius: 0; background: none; color: #13131B; font-size: 15px; font-weight: 400; line-height: 20px; }
 
+/* ==========================================================================
+   Coupon screens (15, 16, 17), every build.
+   Markup comes from the coupon() override in demo-data.js.
+   ========================================================================== */
 /* ---------- coupon (15, 16, 17): a drawn ticket card ----------
    Big rounded ticket with side notches, a dashed tear line with scissors travelling along it,
    and a slow shine. Heading on top, value in the middle, caption on the stub. */
@@ -1791,6 +1795,187 @@ html, body { line-height: 22px; }
   box-shadow: 0 2px 8px rgba(0,70,40,.08);
 }
 
+/* ---------- hero light switched off (html has lg-hero-flat) ----------
+   Only the plain hero colour is left behind the widget. The scroll-edge wash shrinks to the status
+   bar, so rows pass under the glass in full view and the edge bends them. The glass takes a tint of
+   the hero colour to keep its own type readable while rows are underneath. The Lock Screen keeps
+   its wallpaper. */
+.lg-lens-on.lg-hero-flat .live-header::after,
+.lg-lens-on.lg-hero-flat .idle-header::after { display: none; }
+.lg-lens-on.lg-hero-flat .live-header::before,
+.lg-lens-on.lg-hero-flat .idle-header::before {
+  height: 56px;
+  -webkit-mask-image: linear-gradient(180deg, #000 34px, transparent 52px);
+          mask-image: linear-gradient(180deg, #000 34px, transparent 52px);
+}
+.lg-lens-on.lg-hero-flat .live-header::before { background: rgba(0,99,65,.94); }
+.lg-lens-on.lg-hero-flat .idle-header::before { background: rgba(227,245,216,.94); }
+/* a light frost (about 5 on the Figma Frost scale) only in this mode, on the header widgets only:
+   rows passing underneath go soft, so their text does not fight the widget's own type.
+   The blur runs first, then the lens bends the softened picture at the edge. */
+.lg-lens-on.lg-hero-flat .hdr-bar {
+  -webkit-backdrop-filter: none;
+          backdrop-filter: blur(5px) var(--lg-lens, blur(0px)) saturate(135%);
+}
+.lg-lens-on.lg-hero-flat .live-header .hdr-bar {
+  background: rgba(0,99,65,.66);
+  text-shadow: 0 1px 4px rgba(0,30,20,.60);
+}
+.lg-lens-on.lg-hero-flat .idle-header .hdr-bar { background: rgba(255,255,255,.62); }
+
+/* In this mode light rows can sit under the widget, where a white line on a pale track and a bare
+   white dot disappear. Both get a dark green backing, so they read on the green hero and on rows. */
+.lg-lens-on.lg-hero-flat .live-header .hdr-bar .progress-track { background: rgba(0,46,30,.58); }
+.lg-lens-on.lg-hero-flat .live-header .hdr-bar .live-header__indicator {
+  background: radial-gradient(circle at 50% 50%, rgba(0,46,30,.58) 0 8.5px, rgba(0,46,30,0) 9.5px);
+}
+
+/* ==========================================================================
+   Shop complete (state 21), every build.
+   White page with a touch of green (client, 23 Dec 2026): a green medallion with
+   a tick that draws itself, the title, a light summary card with the two counts
+   and the trip's progress line, and the main button. One soft green glow
+   breathes behind the medallion. No wallpaper. Same words as before.
+   Markup comes from the complete() override in demo-data.js.
+   ========================================================================== */
+.algo-screen:has(.completion) {
+  isolation: isolate;
+  background: #FFFFFF;
+}
+.algo-screen:has(.completion)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%; top: 286px;
+  width: 540px; height: 540px;
+  margin: -270px 0 0 -270px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(165,228,113,.30), rgba(165,228,113,.10) 48%, rgba(165,228,113,0) 74%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: complete-breathe 6s ease-in-out infinite alternate;
+}
+@keyframes complete-breathe {
+  0%   { transform: scale(.88); opacity: .65; }
+  100% { transform: scale(1.06); opacity: 1; }
+}
+
+.completion {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px 4px;
+  text-align: center;
+}
+
+/* medallion */
+.completion-badge { position: relative; width: 124px; height: 124px; margin-bottom: 30px; display: grid; place-items: center; }
+/* a soft pulse that leaves the medallion and fades; it never sits on the edge like a border */
+.completion-ring {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0,99,65,.30);
+  opacity: 0;
+  animation: complete-ring 3.2s cubic-bezier(.2,.6,.3,1) infinite;
+}
+.completion-ring + .completion-ring { animation-delay: 1.6s; }
+@keyframes complete-ring {
+  0%   { transform: scale(1.06); opacity: 0; }
+  18%  { opacity: .55; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+.completion-icon {
+  position: relative;
+  width: 124px; height: 124px;
+  margin: 0;
+  border-radius: 62px;
+  display: grid; place-items: center;
+  color: #FFFFFF;
+  background:
+    radial-gradient(90% 70% at 28% 16%, rgba(165,228,113,.46), rgba(165,228,113,0) 62%),
+    linear-gradient(150deg, #0C8257 0%, #006341 52%, #04482F 100%);
+  box-shadow: 0 18px 36px rgba(0,99,65,.26), 0 4px 10px rgba(0,60,40,.10);
+}
+.completion-icon::before {          /* light catching the top left and bottom right of the medallion */
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  opacity: .8;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,1) 0%, rgba(255,255,255,.36) 14%, rgba(255,255,255,0) 34%,
+    rgba(255,255,255,0) 70%, rgba(255,255,255,.22) 88%, rgba(255,255,255,.60) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.completion-icon svg {
+  width: 58px; height: 58px;
+  fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.completion-icon svg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: complete-tick .7s .3s cubic-bezier(.3,.7,.2,1) forwards;
+}
+@keyframes complete-tick { to { stroke-dashoffset: 0; } }
+
+.completion h1 { margin: 0 0 28px; font-size: 34px; line-height: 41px; }
+
+/* summary card: light, with green only in the numbers and the progress line */
+.completion-card {
+  position: relative;
+  width: 100%;
+  padding: 20px 20px 22px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.78));
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+          backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 0 0 1px rgba(0,99,65,.07), 0 12px 32px rgba(0,70,45,.11);
+}
+.completion-stats { display: grid; grid-template-columns: 1fr 1fr; }
+.completion-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 6px; }
+.completion-stat + .completion-stat { border-left: 1px solid #E4E4E4; }
+.completion-stat__num {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 52px;
+  font-variant-numeric: tabular-nums;
+  color: #006341;
+}
+.completion-stat__label { font-size: 15px; font-weight: 400; line-height: 20px; color: #687470; }
+.completion-card .progress-track {
+  position: relative;
+  width: auto;
+  height: 4px;
+  margin: 18px 4px 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(0,99,65,.14);
+}
+.completion-card .progress-track__fill { background: #006341; border-radius: 999px; }
+
+/* the main button, brand green like every other main button */
+.completion-action { padding: 0 24px 42px; }
+.completion-action .pill {
+  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 50%), rgba(0,99,65,.92);
+  color: #FFFFFF;
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.30), 0 8px 20px rgba(0,80,52,.20);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .algo-screen:has(.completion)::before, .completion-ring { animation: none; }
+  .completion-icon svg path { animation: none; stroke-dashoffset: 0; }
+}
+
 </style>
 </head>
 <body>
@@ -2031,7 +2216,7 @@ let initial=location.hash.slice(1).toUpperCase();review(SCREENS.some(s=>s[0]===i
      header's "8 of 12 picked up" matches the rows. Oat milk from Laura still arrives as item 13.
    - Collapsed states 05 / 07 keep every row and scroll the list instead of removing rows.
    - State 20 ("9 of 13") shows one more picked row so the rows match the count.
-   - The idle household list (08 / 09 / 14) has 11 items, so it scrolls under the header widget.
+   - The idle household list (08 / 09 / 14) has 20 items, so it scrolls under the header widget.
    New products have no photos yet and use the prototype's existing generic image. To supply one:
      python build.py ... --asset yogurt=photo.png
    keys: yogurt cheddar butter sourcream eggwhites banana tomato spinach */
@@ -2052,8 +2237,22 @@ try {
     if (!ASSETS[p.img]) ASSETS[p.img] = ASSETS[p.category === "Fresh Fruit & Veg" ? "avocados" : "oat"];
   }
   const LIVE_ORDER = ["milk", "yogurt", "cheddar", "butter", "sourcream", "egg", "eggwhites", "avocado", "banana", "tomato", "spinach", "bread"];
-  /* Idle household list (08 / 09 / 14): 11 items, so it is long enough to scroll under the header widget. */
-  const IDLE_ORDER = ["oat", "milk", "yogurt", "butter", "egg", "eggwhites", "avocado", "banana", "tomato", "spinach", "bread"];
+  /* Idle household list (08 / 09 / 14): 20 items, so there is plenty to scroll under the header widget.
+     The seven below appear only there, so the live trip's counts (8 of 12, 9 of 13) still match its rows. */
+  const IDLE_ITEMS = {
+    apples:   { id: "apples",   name: "Apples",      category: "Fresh Fruit & Veg",    qty: 6, unit: "6 loose",  by: "Laura",  picked: false, img: "apples" },
+    carrots:  { id: "carrots",  name: "Carrots",     category: "Fresh Fruit & Veg",    qty: 1, unit: "1 bag",    by: "Shariq", picked: false, img: "carrots" },
+    bagels:   { id: "bagels",   name: "Bagels",      category: "Breads & Baked Goods", qty: 1, unit: "1 pack",   by: "Laura",  picked: false, img: "bagels" },
+    penne:    { id: "penne",    name: "Penne pasta", category: "Food Cupboard",        qty: 2, unit: "2 packs",  by: "Shariq", picked: false, img: "penne" },
+    rice:     { id: "rice",     name: "Basmati rice", category: "Food Cupboard",       qty: 1, unit: "1 bag",    by: "Shariq", picked: false, img: "rice" },
+    oliveoil: { id: "oliveoil", name: "Olive oil",   category: "Food Cupboard",        qty: 1, unit: "1 bottle", by: "Laura",  picked: false, img: "oliveoil" },
+    cereal:   { id: "cereal",   name: "Cereal",      category: "Food Cupboard",        qty: 1, unit: "1 box",    by: "Shariq", picked: false, img: "cereal" }
+  };
+  Object.assign(items, IDLE_ITEMS);
+  for (const p of Object.values(IDLE_ITEMS)) {
+    if (!ASSETS[p.img]) ASSETS[p.img] = ASSETS[p.category === "Fresh Fruit & Veg" ? "avocados" : "oat"];
+  }
+  const IDLE_ORDER = ["oat", "milk", "yogurt", "cheddar", "butter", "sourcream", "egg", "eggwhites", "avocado", "banana", "tomato", "spinach", "apples", "carrots", "bread", "bagels", "penne", "rice", "oliveoil", "cereal"];
   const IDLE_BY_LAURA = ["oat", "yogurt", "banana", "spinach"];
   const CATEGORY_IDS = { "Dairy": "dairy", "Eggs": "eggs", "Fresh Fruit & Veg": "fruit", "Breads & Baked Goods": "bread", "Food Cupboard": "cupboard" };
 
@@ -2130,6 +2329,23 @@ try {
       '</div></figure>';
   };
 
+  /* Shop complete (21): the same words, set as a glass medallion, the title, and a summary card
+     with the two counts and the trip's progress line. Styled in complete.css. */
+  complete = function () {
+    return status(true) + '<div class="completion">' +
+      '<div class="completion-badge"><span class="completion-ring" aria-hidden="true"></span><span class="completion-ring" aria-hidden="true"></span>' +
+        '<div class="completion-icon"><svg aria-hidden="true" viewBox="0 0 48 48"><path pathLength="1" d="M12 25.5 20.5 34 36.5 15.5"/></svg></div></div>' +
+      '<h1>Shop complete</h1>' +
+      '<div class="completion-card">' +
+        '<div class="completion-stats">' +
+          '<div class="completion-stat"><span class="completion-stat__num">9</span><span class="completion-stat__label">of 13 picked up</span></div>' +
+          '<div class="completion-stat"><span class="completion-stat__num">4</span><span class="completion-stat__label">items still needed</span></div>' +
+        '</div>' +
+        '<div class="progress-track" role="img" aria-label="9 of 13 picked up"><span class="progress-track__fill" style="width:69.23%"></span></div>' +
+      '</div></div>' +
+      '<div class="completion-action">' + action("Back to the household list", "back-household") + '</div>';
+  };
+
   const baseRender = render;
   render = function (keepScroll = false) {
     baseRender(keepScroll);
@@ -2204,7 +2420,8 @@ try {
    every iPhone browser included, keep the plain look from the CSS.
 
    The numbers below are the client's Figma "Glass" effect settings. Change them here.
-   The effect can be switched off and on: window.setGlass(false), or from the preview page. */
+   The effect can be switched off and on: window.setGlass(false), or from the preview page.
+   A second switch, window.setHeroLight(false), turns off the drifting light behind the header widgets. */
 (function () {
   var GLASS = {
     light: -45,        // degrees; -45 = light from the top left
@@ -2306,8 +2523,15 @@ try {
     root.classList.toggle("lg-lens-on", !!on && chromium);
     if (on && chromium) ensure();
   };
+  /* Drifting light behind the header widgets. On by default. Off leaves the plain hero colour and
+     lets the list pass under the glass in full view. The Lock Screen wallpaper is not affected. */
+  window.setHeroLight = function (on) {
+    root.classList.toggle("lg-hero-flat", !on);
+  };
   window.addEventListener("message", function (e) {
-    if (e.data && e.data.type === "algo1-glass") window.setGlass(!!e.data.on);
+    if (!e.data) return;
+    if (e.data.type === "algo1-glass") window.setGlass(!!e.data.on);
+    if (e.data.type === "algo1-hero-light") window.setHeroLight(!!e.data.on);
   });
 
   if (chromium) new MutationObserver(ensure).observe(document.body, { childList: true, subtree: true });

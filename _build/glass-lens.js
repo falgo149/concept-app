@@ -8,7 +8,8 @@
    every iPhone browser included, keep the plain look from the CSS.
 
    The numbers below are the client's Figma "Glass" effect settings. Change them here.
-   The effect can be switched off and on: window.setGlass(false), or from the preview page. */
+   The effect can be switched off and on: window.setGlass(false), or from the preview page.
+   A second switch, window.setHeroLight(false), turns off the drifting light behind the header widgets. */
 (function () {
   var GLASS = {
     light: -45,        // degrees; -45 = light from the top left
@@ -110,8 +111,15 @@
     root.classList.toggle("lg-lens-on", !!on && chromium);
     if (on && chromium) ensure();
   };
+  /* Drifting light behind the header widgets. On by default. Off leaves the plain hero colour and
+     lets the list pass under the glass in full view. The Lock Screen wallpaper is not affected. */
+  window.setHeroLight = function (on) {
+    root.classList.toggle("lg-hero-flat", !on);
+  };
   window.addEventListener("message", function (e) {
-    if (e.data && e.data.type === "algo1-glass") window.setGlass(!!e.data.on);
+    if (!e.data) return;
+    if (e.data.type === "algo1-glass") window.setGlass(!!e.data.on);
+    if (e.data.type === "algo1-hero-light") window.setHeroLight(!!e.data.on);
   });
 
   if (chromium) new MutationObserver(ensure).observe(document.body, { childList: true, subtree: true });
