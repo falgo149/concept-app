@@ -1084,6 +1084,125 @@ svg.icon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:roun
   .completion-icon svg path { animation: none; stroke-dashoffset: 0; }
 }
 
+/* ==========================================================================
+   Bottom sheets, to the iOS 26 sheet rules (client, 28 Dec 2026: "not the bottom
+   drawer as per iOS 26"). All builds. Loaded last.
+   What iOS 26 does, and what this file now does:
+   - Behind a sheet the app is only dimmed a little. It is never blurred.
+   - A partial-height sheet floats: inset from the screen edges, Liquid Glass
+     material (you see soft colour of the app through it), top corners 40,
+     bottom corners following the curve of the display.
+   - No border and no inner line. The only edge is light catching two corners.
+   - Buttons are flat 50 pt capsules: one tinted main action, one quiet grey.
+   - With the keyboard up the sheet is a floating card just above it, and the
+     keyboard itself is glass with rounded top corners.
+   ========================================================================== */
+
+/* dim only */
+.algo-screen .scrim {
+  background: rgba(0,0,0,.20);
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+}
+
+/* the floating glass sheet */
+.algo-screen .sheet {
+  left: 6px; right: 6px; bottom: 6px;
+  min-height: 0;
+  border: 0;
+  border-radius: 40px 40px 50px 50px;
+  padding: 0 22px 22px;
+  background: rgba(250,250,252,.62);
+  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.10);
+          backdrop-filter: blur(24px) saturate(190%) brightness(1.10);
+  box-shadow: 0 20px 50px rgba(0,0,0,.20), 0 2px 8px rgba(0,0,0,.05);
+  overflow: hidden;
+}
+/* light on two opposite corners, the same edge as the header widget and the lock card */
+.algo-screen .sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .9;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,1) 0%, rgba(255,255,255,.5) 12%, rgba(255,255,255,0) 32%,
+    rgba(255,255,255,0) 70%, rgba(255,255,255,.3) 90%, rgba(255,255,255,.8) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* grabber: 36 x 5, 5 pt from the top edge */
+.algo-screen .sheet > .sheet__handle {
+  width: 36px; height: 5px;
+  flex: 0 0 5px;
+  margin: 5px auto 20px;
+  border-radius: 999px;
+  background: rgba(60,60,67,.30);
+}
+
+/* buttons: flat capsules, 50 pt */
+.algo-screen .sheet .pill {
+  min-height: 50px;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 999px;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+.algo-screen .sheet .pill.primary {
+  background: #006341;
+  color: #FFFFFF;
+}
+.algo-screen .sheet .pill.secondary {
+  background: rgba(118,118,128,.14);
+  color: #006341;
+}
+.algo-screen .sheet .stack { gap: 10px; margin: 0; }
+
+/* name sheet (11): a floating card just above the keyboard */
+.algo-screen .sheet.name-sheet {
+  left: 6px; right: 6px; bottom: 297px;
+  min-height: 0;
+  max-height: none;
+  border-radius: 40px;
+  padding: 0 22px 22px;
+  box-shadow: 0 14px 40px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.05);
+}
+.keyboard-dismissed .algo-screen .sheet.name-sheet,
+.algo-screen.keyboard-dismissed .sheet.name-sheet {
+  bottom: 6px;
+  border-radius: 40px 40px 50px 50px;
+}
+.algo-screen .sheet .name-field {
+  height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255,255,255,.86);
+  box-shadow: inset 0 0 0 1.5px #006341;
+}
+
+/* keyboard: glass, rounded top, rounder keys */
+.algo-screen .keyboard,
+.algo-screen .keyboard.name-keyboard {
+  border-radius: 30px 30px 0 0;
+  background: rgba(208,211,218,.74);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+          backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+}
+.algo-screen .keyboard .key { border-radius: 9px; box-shadow: none; }
+
+/* full-height search sheet (10, 10B): opaque, anchored to the edges, larger top corners */
+.algo-screen .search-sheet { border-radius: 38px 38px 0 0; }
+
 </style>
 </head>
 <body>
