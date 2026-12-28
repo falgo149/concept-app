@@ -4,6 +4,9 @@
    Same Glass settings as the Lock Screen live card (glass-lens.js): the edge
    bends and colour-splits what is behind it, the centre is clear, no frost,
    no border. Type and the progress line turn white, as on the lock card.
+   Behind the widget there is only the plain hero colour: no wallpaper and no
+   animation (client, 29 Dec 2026: "too much", keep just the green). The list
+   scrolls under the glass. The Lock Screen keeps its wallpaper.
    Only active while the html element has the class lg-lens-on, so:
      switch off, or a browser without the lens  ->  the frosted bar as before.
    On the green live hero the type is white. On the light idle hero it stays dark.
@@ -21,51 +24,29 @@
     var(--grouped);
 }
 
-/* Scroll edge: rows that scroll up under the widget melt into the green hero, so they never show
-   through the clear glass as ghost text behind the white type. This softens the rows, not the glass. */
-.lg-lens-on .live-header::before {
-  height: calc(var(--bar-top) + var(--bar-h) + 16px);
-  background: linear-gradient(180deg, rgba(0,99,65,.96) 0, rgba(0,99,65,.90) calc(100% - 30px), rgba(0,99,65,0) 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
-          mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+/* Scroll edge: rows show through the lower part of the glass, where the edge bends them, and fade
+   out before they reach its top. Nothing is visible above the widget or around its top corners
+   (client: "this should not be seen once it's scrolling up after the hero widget"). */
+.lg-lens-on .live-header::before,
+.lg-lens-on .idle-header::before {
+  height: calc(var(--bar-top) + var(--bar-h));
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(var(--bar-top) + 26px), transparent calc(100% - 10px));
+          mask-image: linear-gradient(180deg, #000 0, #000 calc(var(--bar-top) + 26px), transparent calc(100% - 10px));
 }
-
-/* Light for the glass to bend: soft colour and faint rays drifting behind the widget.
-   Toned down on client feedback (23 Dec 2026, "too much"): each layer is a little under half its
-   first strength and the drift is slower and shorter, so it reads as a calm sheen, not a wallpaper. */
-.lg-lens-on .live-header::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: calc(var(--bar-top) + var(--bar-h) + 30px);
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(22px 16px at 54% 66%, rgba(244,255,205,.40), rgba(244,255,205,0) 72%),
-    radial-gradient(96px 58px at 24% 72%, rgba(165,228,113,.28), rgba(165,228,113,0) 70%),
-    radial-gradient(116px 62px at 78% 60%, rgba(38,211,170,.25), rgba(38,211,170,0) 70%),
-    repeating-linear-gradient(118deg, rgba(255,255,255,0) 0 47px, rgba(255,255,255,.055) 56px, rgba(255,255,255,0) 65px);
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
-          mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
-  animation: hero-light 18s ease-in-out infinite alternate;
-}
-@keyframes hero-light {
-  0%   { background-position: -40px 4px, -24px -6px, 32px 8px, 0 0; }
-  100% { background-position: 52px -8px, 46px 8px, -54px -4px, 64px 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lg-lens-on .live-header::after { animation: none; }
-}
+.lg-lens-on .live-header::before { background: #006341; }
+.lg-lens-on .idle-header::before { background: #E3F5D8; }
 
 /* The widget itself */
 .lg-lens-on .live-header .hdr-bar {
-  background: rgba(0,99,65,.22);
+  /* a tint of the hero colour and a light frost (about 5 on the Figma Frost scale): rows passing
+     underneath go soft, so their text does not fight the widget's own type. The blur runs first,
+     then the lens bends the softened picture at the edge. */
+  background: rgba(0,99,65,.66);
   -webkit-backdrop-filter: none;
-          backdrop-filter: var(--lg-lens, blur(0px)) saturate(135%);
+          backdrop-filter: blur(5px) var(--lg-lens, blur(0px)) saturate(135%);
   box-shadow: 0 10px 28px rgba(0,0,0,.18);
   color: #FFFFFF;
-  text-shadow: 0 1px 3px rgba(0,30,20,.45);
+  text-shadow: 0 1px 4px rgba(0,30,20,.60);
 }
 /* the only edge treatment: light catching two opposite corners, as on the lock card */
 .lg-lens-on .live-header .hdr-bar::before {
@@ -86,7 +67,12 @@
 .lg-lens-on .live-header .hdr-bar :is(.live-header__count, .shop-location) { color: rgba(255,255,255,.90); }
 .lg-lens-on .live-header .hdr-bar .live-header__indicator::before,
 .lg-lens-on .live-header .hdr-bar .live-header__indicator::after { background: #FFFFFF; }
-.lg-lens-on .live-header .hdr-bar .progress-track { background: rgba(255,255,255,.26); }
+/* light rows can sit under the widget, where a white line on a pale track and a bare white dot
+   disappear. Both get a dark green backing, so they read on the green hero and on rows. */
+.lg-lens-on .live-header .hdr-bar .progress-track { background: rgba(0,46,30,.58); }
+.lg-lens-on .live-header .hdr-bar .live-header__indicator {
+  background: radial-gradient(circle at 50% 50%, rgba(0,46,30,.58) 0 8.5px, rgba(0,46,30,0) 9.5px);
+}
 .lg-lens-on .live-header .hdr-bar .progress-track__fill { background: #FFFFFF; }
 
 /* buttons: Add item is the one solid control, Offers is a quiet clear capsule */
@@ -107,36 +93,10 @@
 }
 
 /* ---------- idle "household" widget: the same glass on the light hero, dark type ---------- */
-.lg-lens-on .idle-header::before {
-  height: calc(var(--bar-top) + var(--bar-h) + 16px);
-  background: linear-gradient(180deg, rgba(227,245,216,.96) 0, rgba(227,245,216,.92) calc(100% - 30px), rgba(227,245,216,0) 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
-          mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
-}
-.lg-lens-on .idle-header::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: 0;
-  height: calc(var(--bar-top) + var(--bar-h) + 30px);
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(22px 16px at 54% 66%, rgba(255,255,255,.70), rgba(255,255,255,0) 72%),
-    radial-gradient(96px 58px at 24% 72%, rgba(38,211,103,.19), rgba(38,211,103,0) 70%),
-    radial-gradient(116px 62px at 78% 60%, rgba(22,190,160,.16), rgba(22,190,160,0) 70%),
-    repeating-linear-gradient(118deg, rgba(255,255,255,0) 0 47px, rgba(255,255,255,.34) 56px, rgba(255,255,255,0) 65px);
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
-          mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
-  animation: hero-light 18s ease-in-out infinite alternate;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lg-lens-on .idle-header::after { animation: none; }
-}
 .lg-lens-on .idle-header .hdr-bar {
-  background: rgba(255,255,255,.14);
+  background: rgba(255,255,255,.62);
   -webkit-backdrop-filter: none;
-          backdrop-filter: var(--lg-lens, blur(0px)) saturate(135%);
+          backdrop-filter: blur(5px) var(--lg-lens, blur(0px)) saturate(135%);
   box-shadow: 0 10px 28px rgba(0,70,40,.12);
 }
 .lg-lens-on .idle-header .hdr-bar::before {
@@ -156,40 +116,4 @@
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
   box-shadow: 0 2px 8px rgba(0,70,40,.08);
-}
-
-/* ---------- hero light switched off (html has lg-hero-flat) ----------
-   Only the plain hero colour is left behind the widget. Rows show through the lower part of the
-   glass, where the edge bends them, and fade out before they reach its top: nothing is visible above
-   the widget or around its top corners (client: "this should not be seen once it's scrolling up
-   after the hero widget"). The glass takes a tint of the hero colour to keep its own type readable
-   while rows are underneath. The Lock Screen keeps its wallpaper. */
-.lg-lens-on.lg-hero-flat .live-header::after,
-.lg-lens-on.lg-hero-flat .idle-header::after { display: none; }
-.lg-lens-on.lg-hero-flat .live-header::before,
-.lg-lens-on.lg-hero-flat .idle-header::before {
-  height: calc(var(--bar-top) + var(--bar-h));
-  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(var(--bar-top) + 26px), transparent calc(100% - 10px));
-          mask-image: linear-gradient(180deg, #000 0, #000 calc(var(--bar-top) + 26px), transparent calc(100% - 10px));
-}
-.lg-lens-on.lg-hero-flat .live-header::before { background: #006341; }
-.lg-lens-on.lg-hero-flat .idle-header::before { background: #E3F5D8; }
-/* a light frost (about 5 on the Figma Frost scale) only in this mode, on the header widgets only:
-   rows passing underneath go soft, so their text does not fight the widget's own type.
-   The blur runs first, then the lens bends the softened picture at the edge. */
-.lg-lens-on.lg-hero-flat .hdr-bar {
-  -webkit-backdrop-filter: none;
-          backdrop-filter: blur(5px) var(--lg-lens, blur(0px)) saturate(135%);
-}
-.lg-lens-on.lg-hero-flat .live-header .hdr-bar {
-  background: rgba(0,99,65,.66);
-  text-shadow: 0 1px 4px rgba(0,30,20,.60);
-}
-.lg-lens-on.lg-hero-flat .idle-header .hdr-bar { background: rgba(255,255,255,.62); }
-
-/* In this mode light rows can sit under the widget, where a white line on a pale track and a bare
-   white dot disappear. Both get a dark green backing, so they read on the green hero and on rows. */
-.lg-lens-on.lg-hero-flat .live-header .hdr-bar .progress-track { background: rgba(0,46,30,.58); }
-.lg-lens-on.lg-hero-flat .live-header .hdr-bar .live-header__indicator {
-  background: radial-gradient(circle at 50% 50%, rgba(0,46,30,.58) 0 8.5px, rgba(0,46,30,0) 9.5px);
 }

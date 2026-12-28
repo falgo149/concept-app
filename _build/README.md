@@ -6,7 +6,7 @@ The original prototype is never edited. `build.py` layers these files on top of 
 |---|---|---|
 | `glass.css`, `glass.js` | Liquid Glass styling: floating glass bar, grouped list cards, glass sheets, drawn status bar | Liquid Glass, Edge |
 | `tweaks.css` | Client feedback of 23 Dec 2026: SF Pro at Regular weight, shorter header bar, dark green progress line, bottom fade, search tiles | Liquid Glass, Edge |
-| `hdr-glass.css` | The header widget as clear lens glass: Shopping live tall and short (white type on the green hero) and the idle household one (dark type on the light hero). Also the look with the header wallpaper switched off: plain hero, a light frost, a tint, and a dark backing for the progress line and live dot | Liquid Glass, Edge |
+| `hdr-glass.css` | The header widget as clear lens glass: Shopping live tall and short (white type on the green hero) and the idle household one (dark type on the light hero). Behind the widget is the plain hero colour only, with no wallpaper or animation: a light frost, a tint, and a dark backing for the progress line and live dot, so the list can scroll under the glass | Liquid Glass, Edge |
 | `list-edge.css` | Edge-to-edge list | Edge |
 | `sheet.css` | Bottom sheets to the iOS 26 rules: dim only behind (no blur), floating glass sheet, corner light only, flat 50 pt capsule buttons, name sheet as a floating card above a glass keyboard. Loaded last | all |
 | `plain-tweaks.css` | Header spacing, one colour system (dark green main buttons, lime only on the green header, pale green for quiet fills and ticks), and the frosted header: green glass that the list scrolls behind | Plain |
@@ -21,12 +21,11 @@ The original prototype is never edited. `build.py` layers these files on top of 
 | `key_assets.py` | Removes a flat background from an image and keeps soft edges: `python key_assets.py SRC OUT [floor]` | tool |
 | `alternates/` | Two earlier colour directions and an older draft. Not kept up to date, not in git | none |
 
-## Switches in the preview page
+## Switch in the preview page
 
-Both are on by default and only do something in Chrome or Edge on a computer.
+On by default. It only does something in Chrome or Edge on a computer.
 
 - **Liquid Glass effect**: the lens glass on the header widget and the Lock Screen card. Off shows the frosted header bar and plain clear glass on the Lock Screen. In the page: `window.setGlass(false)`.
-- **Live wallpaper in the header**: the drifting light behind the header widget. Off shows the plain hero colour, and the list scrolls under the glass in view. The Lock Screen keeps its wallpaper. In the page: `window.setHeroLight(false)`.
 
 ## Rebuild
 
