@@ -12,7 +12,7 @@ The original prototype is never edited. `build.py` layers these files on top of 
 | `plain-tweaks.css` | Header spacing, one colour system (dark green main buttons, lime only on the green header, pale green for quiet fills and ticks), and the frosted header: green glass that the list scrolls behind | Plain |
 | `glass-lens.js` | The lens glass: the widget's edge bends and colour-splits what is behind it. The `GLASS` block at the top holds the client's Figma Glass settings (light, refraction, depth, dispersion, frost, splay). Works in Chrome and Edge; other browsers show the plain look | all |
 | `lock-wallpaper.css` | Animated lock screen wallpaper and the clear glass Live Activity widget | all |
-| `coupon.css` | Coupon screens (15, 16, 17): the drawn ticket card | all |
+| `coupon.css` | Coupon screens (15, 16, 17): the light glass pass with a tear line, soft green light behind it, and flat capsule buttons | all |
 | `complete.css` | Shop complete (21): white page, green medallion with a tick, summary card | all |
 | `demo-data.js` | The 12-item live list, the 20-item idle household list, matching tick circles on both trip views, no hint sentence, and the markup for the coupon card and the Shop complete screen | all |
 | `assets/couponCutout.webp` | Coupon artwork with a transparent background | all |
