@@ -19,7 +19,7 @@
     frost: 0,          // blur, 0 to 100. 0 = clear
     splay: 100         // how far in from the edge the bend reaches, 0 to 100
   };
-  var TARGETS = ".lock-screen .live-activity, .hdr-bar, .coupon-card";
+  var TARGETS = ".lock-screen .live-activity, .hdr-bar";
 
   var root = document.documentElement;
   root.style.setProperty("--lg-light-angle", (90 - GLASS.light) + "deg");

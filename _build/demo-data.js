@@ -102,20 +102,54 @@ try {
     return '<li class="product-row ' + (isPicked ? "product-row--picked" : "") + '" data-product="' + p.id + '"><img class="product-row__image" src="' + ASSETS[p.img] + '" alt=""><div class="product-row__details"><div class="product-row__name">' + esc(p.name) + '</div><div class="product-row__meta">' + esc(meta) + '</div>' + (isPicked ? '<div class="product-row__picked-by">Picked by Shariq</div>' : '') + '</div>' + control + '</li>';
   };
 
-  /* Coupon (15, 16, 17): a drawn glass pass instead of the picture. Same words as before:
-     the heading sits at the top of the card, next to the app name, and the caption on the stub. */
-  const SCISSORS = '<svg class="coupon-card__scissors" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="2.8"/><circle cx="5.5" cy="17.5" r="2.8"/><path d="M7.9 8.3 21 17.5M7.9 15.7 21 6.5"/></svg>';
+  /* Coupon (15, 16, 17): a round seal being clipped out. A scalloped lime seal carries "$3 off",
+     a dashed cut line runs around it with scissors travelling along the line, and the heading and
+     caption sit as plain type next to it, the way an iOS intro screen is laid out. Same words as before.
+     Styled in coupon.css. */
+  const SEAL_PATH = (function () {
+    const N = 18, R = 104, A = 3.6, pts = [];
+    for (let k = 0; k < 216; k++) {
+      const t = k / 216 * Math.PI * 2, r = R + A * Math.cos(N * t);
+      pts.push((r * Math.cos(t)).toFixed(1) + " " + (r * Math.sin(t)).toFixed(1));
+    }
+    return "M" + pts.join("L") + "Z";
+  })();
+  const SEAL_SCISSORS = '<g class="coupon-seal__scissors" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6.5" cy="-5.5" r="2.8"/><circle cx="-6.5" cy="5.5" r="2.8"/><path d="M-4.1-3.7 9 5.5M-4.1 3.7 9-5.5"/></g>';
   coupon = function (id) {
     const heading = id === "15" ? "Download offer" : "Your coupon";
     const description = id === "15" ? "Download Algo1 to clip your coupon." : id === "16" ? "Ready to clip" : "For " + (firstName || "Laura");
     return '<figure class="coupon-visual ' + (id === "16" ? "compact" : id === "17" ? "saved" : "") + '">' +
-      '<div class="coupon-card">' +
-        '<div class="coupon-card__main"><div class="coupon-card__head"><span class="coupon-card__brand"><i aria-hidden="true"></i>Algo1</span><span class="coupon-card__overline">' + heading + '</span></div>' +
-        '<div class="coupon-card__value" role="img" aria-label="$3 off"><span class="cur" aria-hidden="true">$</span><span class="num" aria-hidden="true">3</span><span class="off" aria-hidden="true">off</span></div></div>' +
-        '<div class="coupon-card__tear" aria-hidden="true">' + SCISSORS + '</div>' +
-        '<figcaption class="coupon-card__stub">' + esc(description) + '</figcaption>' +
-      '</div></figure>';
+      '<div class="coupon-seal" role="img" aria-label="$3 off">' +
+        '<svg class="coupon-seal__cut" aria-hidden="true" viewBox="-150 -150 300 300"><circle class="coupon-seal__line" r="136" fill="none"/>' +
+          '<g class="coupon-seal__orbit"><g transform="translate(136 0) rotate(90)"><circle class="coupon-seal__gap" r="13"/>' + SEAL_SCISSORS + '</g></g></svg>' +
+        '<svg class="coupon-seal__shape" aria-hidden="true" viewBox="-150 -150 300 300"><defs>' +
+          '<linearGradient id="seal-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9F59C"/><stop offset=".5" stop-color="#A5E471"/><stop offset="1" stop-color="#7FCF4E"/></linearGradient>' +
+          '<linearGradient id="seal-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6F8D6"/></linearGradient>' +
+          '<radialGradient id="seal-gloss" cx=".3" cy=".22" r=".6"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>' +
+          '<g class="coupon-seal__rim"><path d="' + SEAL_PATH + '" fill="url(#seal-rim)"/></g>' +
+          '<path d="' + SEAL_PATH + '" fill="url(#seal-gloss)"/>' +
+          '<circle r="83" fill="url(#seal-face)"/><circle r="83" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="1.2"/>' +
+          '<circle r="75" fill="none" stroke="#006341" stroke-opacity=".16" stroke-width="1" stroke-dasharray="1.5 5" stroke-linecap="round"/></svg>' +
+        '<div class="coupon-seal__shine" aria-hidden="true"></div>' +
+        '<div class="coupon-seal__face" aria-hidden="true"><span class="cur">$</span><span class="num">3</span><span class="off">off</span></div>' +
+        '<div class="coupon-seal__check" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M6 12.5 10.5 17 18.5 7.5"/></svg></div>' +
+      '</div>' +
+      '<figcaption class="coupon-words"><div class="coupon-words__title">' + heading + '</div><div class="coupon-words__text">' + esc(description) + '</div></figcaption>' +
+      '</figure>';
   };
+
+  /* "Clip coupon" (17): the scissors run a lap, the cut line lets go, a tick lands on the seal,
+     and only then does the screen go back to the list, as before. */
+  document.addEventListener("click", function (e) {
+    const b = e.target.closest && e.target.closest('[data-action="clip-coupon"]');
+    if (!b || b.dataset.clipped) return;
+    const fig = document.querySelector(".coupon-visual");
+    if (!fig || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.stopPropagation(); e.preventDefault();
+    b.dataset.clipped = "1";
+    fig.classList.add("is-clipped");
+    setTimeout(function () { b.click(); }, 1500);
+  }, true);
 
   /* Shop complete (21): the same words, set as a glass medallion, the title, and a summary card
      with the two counts and the trip's progress line. Styled in complete.css. */
@@ -135,8 +169,17 @@ try {
   };
 
   const baseRender = render;
+  const SEARCH_PAIR = ["10", "10B"];
+  let lastRoute = null, arrivedAt = -1e9;
   render = function (keepScroll = false) {
+    /* Entrance motion plays once, when a screen is arrived at, never on a re-render of the same
+       screen (typing a name, ticking a product). Going between the two Add item screens is not an
+       arrival either: the search sheet is already up. */
+    if (route !== lastRoute && !(SEARCH_PAIR.includes(route) && SEARCH_PAIR.includes(lastRoute))) arrivedAt = performance.now();
+    lastRoute = route;
+    const arrived = performance.now() - arrivedAt < 80;   /* a second render in the same breath (the build's own re-render on load) still counts */
     baseRender(keepScroll);
+    canvas.classList.toggle("is-entering", arrived);
     /* client, 23 Dec 2026: no hint sentence in the store view, and no blurred band where there is no
        bottom button. The fade stays only behind the "Follow on Lock Screen" button. */
     canvas.querySelectorAll(".shopping-hint").forEach(el => el.remove());

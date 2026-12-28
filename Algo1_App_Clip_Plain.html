@@ -842,146 +842,127 @@ svg.icon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:roun
    Coupon screens (15, 16, 17), every build.
    Markup comes from the coupon() override in demo-data.js.
    ========================================================================== */
-/* ---------- coupon (15, 16, 17): a light glass pass ----------
-   Built like a Wallet coupon: brand and heading on top, the value in light type, a tear line
-   with side notches, the caption on the stub. The card is clear glass, so the soft green light
-   drifting behind it is what gives it colour. No border, only light on two corners. */
-.algo-screen:has(.offer-layout) { background: #FFFFFF; }
-
-.coupon-visual {
-  --card-w: 333px; --card-h: 392px; --card-r: 36px;
-  --tear: 304px;                /* where the stub tears off */
-  --notch: 12px;
-  position: relative; z-index: 0;
-  flex: none;
-  width: var(--card-w); height: var(--card-h);
-  align-self: center;
+/* ---------- coupon (15, 16, 17): a round seal being clipped out ----------
+   Not a ticket card any more. A glossy lime seal with a scalloped rim carries "$3 off". A dashed
+   cut line runs around it and a pair of scissors travels along the line. The heading and the caption
+   are plain type under the seal, laid out like an iOS intro screen: picture, title, one line, buttons.
+   On "Clip coupon" the scissors run a lap, the cut line lets go and a tick lands on the seal. */
+.algo-screen:has(.offer-layout) {
+  background: radial-gradient(62% 30% at 50% 37%, rgba(165,228,113,.20), rgba(165,228,113,0) 74%), #FFFFFF;
 }
+.algo-screen:has(.offer-layout.with-keyboard) { background: #FFFFFF; }
 .offer-layout .offer-body, .offer-layout .offer-body.short { display: flex; flex-direction: column; }
 .offer-layout .offer-form { position: relative; z-index: 1; }
 
-/* soft colour behind the glass */
-.coupon-visual::before {
-  content: "";
-  position: absolute; inset: -6px -10px -16px; z-index: -2;
-  background:
-    radial-gradient(44% 36% at 84% 12%, rgba(165,228,113,.95), rgba(165,228,113,0) 72%),
-    radial-gradient(48% 40% at 10% 94%, rgba(0,153,108,.50), rgba(0,153,108,0) 72%),
-    radial-gradient(40% 30% at 14% 20%, rgba(126,222,190,.55), rgba(126,222,190,0) 72%),
-    radial-gradient(40% 30% at 92% 78%, rgba(200,240,170,.60), rgba(200,240,170,0) 72%);
-  filter: blur(22px);
-  animation: coupon-drift 14s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-/* the card's shadow, drawn by a twin so nothing dark shows through the glass */
-.coupon-visual::after {
-  content: "";
-  position: absolute; inset: 0; z-index: -1;
-  border-radius: var(--card-r);
-  /* a soft tone inside the two notches, so they read as cut out of the card */
-  background:
-    radial-gradient(circle at 0 var(--tear), rgba(0,70,46,.13) var(--notch), rgba(0,70,46,0) calc(var(--notch) + .5px)),
-    radial-gradient(circle at 100% var(--tear), rgba(0,70,46,.13) var(--notch), rgba(0,70,46,0) calc(var(--notch) + .5px));
-  box-shadow: 0 26px 44px -14px rgba(0,70,46,.24), 0 3px 10px rgba(0,0,0,.05);
-  pointer-events: none;
-}
-
-.coupon-card {
-  position: relative;
-  width: 100%; height: 100%;
-  display: flex; flex-direction: column;
-  overflow: hidden;
-  border-radius: var(--card-r);
-  color: #006341;
-  background: linear-gradient(150deg, rgba(255,255,255,.80) 0%, rgba(255,255,255,.50) 52%, rgba(255,255,255,.66) 100%);
-  -webkit-backdrop-filter: blur(6px) saturate(160%);
-          backdrop-filter: blur(6px) saturate(160%);
-  -webkit-mask:
-    radial-gradient(circle at 0 var(--tear), transparent var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% var(--tear), transparent var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle at 0 var(--tear), transparent var(--notch), #000 calc(var(--notch) + .5px)) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% var(--tear), transparent var(--notch), #000 calc(var(--notch) + .5px)) right / 51% 100% no-repeat;
-}
-/* Liquid Glass switch on: clear lens, the edge bends the colour behind it */
-.lg-lens-on .coupon-card {
-  -webkit-backdrop-filter: var(--lg-lens, blur(0px)) saturate(160%);
-          backdrop-filter: var(--lg-lens, blur(0px)) saturate(160%);
-}
-.coupon-card::before {           /* light on the top left and bottom right corners, no border */
-  content: "";
-  position: absolute; inset: 0;
-  border-radius: inherit;
-  padding: 1.2px;
-  background: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 26%, rgba(255,255,255,0) 74%, rgba(255,255,255,.85) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-.coupon-card::after {            /* slow shine */
-  content: "";
-  position: absolute; inset: -40% -70%;
-  background: linear-gradient(105deg, rgba(255,255,255,0) 45%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 55%);
-  transform: translateX(-55%);
-  animation: coupon-shine 7s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.coupon-card__main {
+.coupon-visual {
+  --seal: 290px;
   flex: none;
-  height: var(--tear);
-  display: flex; flex-direction: column;
-  padding: 22px 24px 0;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 22px;
+  margin: 0;
+  text-align: center;
 }
-.coupon-card__head { display: flex; align-items: center; justify-content: space-between; height: 22px; }
-.coupon-card__brand { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 500; line-height: 20px; letter-spacing: -.1px; color: #006341; }
-.coupon-card__brand i { width: 8px; height: 8px; border-radius: 50%; background: #A5E471; box-shadow: 0 0 0 3px rgba(165,228,113,.35); }
-.coupon-card__overline { font-size: 13px; font-weight: 400; line-height: 18px; color: rgba(60,60,67,.66); }
-.coupon-card__value {
-  margin: auto 0;
+.offer-body:not(.short) .coupon-visual { margin: auto 0; padding-bottom: 12px; }
+
+.coupon-seal {
+  position: relative;
+  flex: none;
+  width: var(--seal); height: var(--seal);
+}
+.coupon-seal > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* the cut line and the scissors */
+.coupon-seal__line {
+  stroke: rgba(0,99,65,.34);
+  stroke-width: 1.6;
+  stroke-dasharray: 7 7;
+  stroke-linecap: round;
+}
+.coupon-seal__orbit { transform-origin: 0 0; animation: cpn-seal-orbit 16s linear infinite; }
+.coupon-seal__gap { fill: none; }
+.coupon-seal__scissors { stroke: #006341; }
+
+/* the seal */
+.coupon-seal__shape { filter: drop-shadow(0 16px 20px rgba(60,140,40,.26)) drop-shadow(0 3px 5px rgba(0,60,30,.10)); }
+.coupon-seal__rim { transform-origin: 0 0; animation: cpn-seal-turn 60s linear infinite; }
+.coupon-seal__shine {
+  position: absolute; inset: 14%;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.coupon-seal__shine::before {
+  content: "";
+  position: absolute; inset: -20% -60%;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 44%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 56%);
+  transform: translateX(-60%);
+  animation: cpn-seal-shine 6s ease-in-out infinite;
+}
+.coupon-seal__face {
+  position: absolute; inset: 0;
   display: flex; align-items: flex-start; justify-content: center;
+  padding-top: calc(var(--seal) * .335);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  font-size: calc(var(--seal) * .345);
   font-weight: 300;
   line-height: 1;
   color: #006341;
 }
-.coupon-card__value .num { font-size: 148px; letter-spacing: -5px; }
-.coupon-card__value .cur { margin: 22px 6px 0 0; font-size: 44px; font-weight: 300; }
-.coupon-card__value .off { align-self: flex-end; margin: 0 0 22px 10px; font-size: 40px; font-weight: 300; letter-spacing: -.5px; }
+.coupon-seal__face .num { letter-spacing: -.03em; }
+.coupon-seal__face .cur { margin: .14em .04em 0 0; font-size: .34em; }
+.coupon-seal__face .off { align-self: flex-start; margin: .62em 0 0 .06em; font-size: .30em; letter-spacing: -.01em; }
 
-.coupon-card__tear {
-  position: absolute;
-  left: calc(var(--notch) + 12px); right: calc(var(--notch) + 12px);
-  top: var(--tear);
-  height: 0;
-  border-top: 1.5px dashed rgba(0,99,65,.30);
+/* the tick that lands when the coupon is clipped */
+.coupon-seal__check {
+  position: absolute; right: 15%; bottom: 15%;
+  width: calc(var(--seal) * .19); height: calc(var(--seal) * .19);
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: #006341;
+  box-shadow: 0 0 0 4px #FFFFFF, 0 8px 16px rgba(0,60,30,.24);
+  transform: scale(0);
 }
-.coupon-card__scissors {
-  position: absolute; top: -11px; left: -4px;
-  width: 20px; height: 20px;
-  padding: 0 3px;
-  color: rgba(0,99,65,.62);
-}
-.coupon-card__stub {
-  flex: 1;
-  display: flex; align-items: center; justify-content: center;
-  padding: 0 28px;
-  text-align: center;
-  font-size: 15px; font-weight: 400; line-height: 20px;
-  color: rgba(19,19,27,.74);
-}
+.coupon-seal__check svg { width: 58%; height: 58%; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.coupon-seal__check path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 
-/* 16: a short pass above the name form */
-.coupon-visual.compact { --card-h: 158px; --card-r: 30px; --tear: 112px; --notch: 10px; }
-.coupon-visual.compact::before { inset: 22px -6px -8px; filter: blur(16px); }
-.coupon-visual.compact .coupon-card__main { padding: 14px 20px 0; }
-.coupon-visual.compact .coupon-card__value { margin: 2px 0 0; }
-.coupon-visual.compact .coupon-card__value .num { font-size: 64px; letter-spacing: -2px; }
-.coupon-visual.compact .coupon-card__value .cur { margin: 9px 3px 0 0; font-size: 22px; }
-.coupon-visual.compact .coupon-card__value .off { margin: 0 0 9px 6px; font-size: 22px; }
-.coupon-visual.compact .coupon-card__stub { font-size: 13px; line-height: 18px; }
-.offer-body:not(.short) .coupon-visual { margin: auto 0; }
+/* heading and caption */
+.coupon-words { display: flex; flex-direction: column; gap: 6px; padding: 0 24px; }
+.coupon-words__title { font-size: 28px; font-weight: 400; line-height: 34px; letter-spacing: -.3px; color: #13131B; }
+.coupon-words__text { font-size: 17px; font-weight: 400; line-height: 22px; color: rgba(60,60,67,.72); }
+
+/* 16: a small seal beside its words, above the name form */
+.coupon-visual.compact {
+  --seal: 128px;
+  flex-direction: row; align-items: center;
+  gap: 14px;
+  margin: 0 0 4px;
+  padding: 4px 0 0 2px;
+  text-align: left;
+}
+.coupon-visual.compact .coupon-seal__line { stroke-width: 2.4; stroke-dasharray: 9 9; }
+.coupon-visual.compact .coupon-seal__scissors { stroke-width: 2.6; }
+.coupon-visual.compact .coupon-seal__shape { filter: drop-shadow(0 8px 10px rgba(60,140,40,.24)); }
+.coupon-visual.compact .coupon-words { gap: 2px; padding: 0; }
+.coupon-visual.compact .coupon-words__title { font-size: 20px; line-height: 25px; letter-spacing: -.2px; }
+.coupon-visual.compact .coupon-words__text { font-size: 15px; line-height: 20px; }
+.offer-layout .offer-body.short .offer-form { margin-top: 14px; }
+
+/* arriving on the screen: the seal springs in, the words follow */
+.is-entering .coupon-seal { animation: cpn-seal-in 620ms cubic-bezier(.3,1.35,.5,1) both; }
+.is-entering .coupon-words { animation: cpn-rise-in 460ms cubic-bezier(.2,.8,.2,1) 160ms both; }
+.is-entering .offer-form { animation: cpn-rise-in 460ms cubic-bezier(.2,.8,.2,1) 220ms both; }
+.is-entering .offer-actions { animation: cpn-rise-in 460ms cubic-bezier(.2,.8,.2,1) 260ms both; }
+
+/* clipped */
+/* the whole cut line spins one fast lap (the scissors keep their place on it, so nothing jumps),
+   then lets go of the seal */
+.coupon-visual.is-clipped .coupon-seal__cut {
+  animation: cpn-seal-lap 760ms cubic-bezier(.5,0,.2,1) forwards, cpn-seal-release 520ms ease-out 760ms forwards;
+}
+.coupon-visual.is-clipped .coupon-seal__shape,
+.coupon-visual.is-clipped .coupon-seal__face { animation: cpn-seal-pop 520ms cubic-bezier(.3,1.5,.5,1) 700ms both; }
+.coupon-visual.is-clipped .coupon-seal__check { animation: cpn-check-in 420ms cubic-bezier(.3,1.5,.5,1) 860ms both; }
+.coupon-visual.is-clipped .coupon-seal__check path { animation: cpn-check-draw 300ms ease-out 1040ms both; }
 
 /* buttons on the offer pages: flat iOS capsules, the same as in the sheets */
 .algo-screen .offer-actions .pill {
@@ -998,14 +979,20 @@ svg.icon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:roun
 .algo-screen .offer-actions .pill.primary { background: #006341; color: #FFFFFF; }
 .algo-screen .offer-actions .pill.secondary { background: rgba(118,118,128,.12); color: #006341; }
 
-@keyframes coupon-shine { 0%, 60% { transform: translateX(-55%); } 100% { transform: translateX(55%); } }
-@keyframes coupon-drift {
-  0%   { transform: translate(-8px, 6px) scale(1); }
-  50%  { transform: translate(10px, -8px) scale(1.06); }
-  100% { transform: translate(-4px, -12px) scale(1.02); }
-}
+@keyframes cpn-seal-orbit { to { transform: rotate(360deg); } }
+@keyframes cpn-seal-turn { to { transform: rotate(360deg); } }
+@keyframes cpn-seal-shine { 0%, 62% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+@keyframes cpn-seal-in { from { transform: scale(.72) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cpn-rise-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cpn-seal-lap { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes cpn-seal-release { to { transform: scale(1.16); opacity: 0; } }
+@keyframes cpn-seal-pop { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
+@keyframes cpn-fade-out { to { opacity: 0; } }
+@keyframes cpn-check-in { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes cpn-check-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .coupon-card::after, .coupon-visual::before { animation: none; }
+  .coupon-seal__orbit, .coupon-seal__rim, .coupon-seal__shine::before,
+  .is-entering .coupon-seal, .is-entering .coupon-words, .is-entering .offer-form, .is-entering .offer-actions { animation: none; }
 }
 
 /* ==========================================================================
@@ -1272,6 +1259,33 @@ svg.icon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:roun
 
 /* full-height search sheet (10, 10B): opaque, anchored to the edges, larger top corners */
 .algo-screen .search-sheet { border-radius: 38px 38px 0 0; }
+
+/* ---------- motion ----------
+   A sheet arrives the way an iOS sheet does: the dim fades in, the sheet rides up from the bottom
+   edge on a spring and settles, and its picture, title and buttons follow a beat apart. The keyboard
+   rides up with it. This plays once on arriving at the screen (the screen gets the class is-entering, set in
+   demo-data.js), not while typing or ticking products. */
+.algo-screen .sheet, .algo-screen .scrim { animation: none; }
+.algo-screen.is-entering .scrim { animation: sheet-dim 360ms ease-out both; }
+.algo-screen.is-entering .sheet { animation: sheet-up 620ms cubic-bezier(.3,1.14,.4,1) both; }
+.algo-screen.is-entering .search-sheet { animation: sheet-up-full 560ms cubic-bezier(.32,.72,0,1) both; }
+.algo-screen.is-entering .keyboard { animation: sheet-up-full 520ms cubic-bezier(.32,.72,0,1) both; }
+.algo-screen.is-entering .sheet > :not(.sheet__handle) { animation: sheet-rise 480ms cubic-bezier(.2,.8,.2,1) both; }
+.algo-screen.is-entering .sheet > .sheet__art { animation-name: sheet-art; animation-duration: 640ms; animation-delay: 140ms; }
+.algo-screen.is-entering .sheet > h1 { animation-delay: 220ms; }
+.algo-screen.is-entering .sheet > p { animation-delay: 270ms; }
+.algo-screen.is-entering .sheet > :is(.stack, .form-label) { animation-delay: 320ms; }
+.algo-screen.is-entering .sheet > .name-field { animation-delay: 350ms; }
+.algo-screen.is-entering .sheet > .pill { animation-delay: 390ms; }
+.algo-screen.is-entering .sheet .stack .pill { animation: sheet-rise 480ms cubic-bezier(.2,.8,.2,1) 360ms both; }
+.algo-screen.is-entering .sheet .stack .pill + .pill { animation-delay: 420ms; }
+@keyframes sheet-up { from { transform: translateY(calc(100% + 30px)); } to { transform: none; } }
+@keyframes sheet-up-full { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-art { from { transform: translateY(18px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .algo-screen.is-entering :is(.scrim, .sheet, .search-sheet, .keyboard, .sheet *) { animation: none; }
+}
 
 </style>
 </head>
@@ -1611,20 +1625,54 @@ try {
     return '<li class="product-row ' + (isPicked ? "product-row--picked" : "") + '" data-product="' + p.id + '"><img class="product-row__image" src="' + ASSETS[p.img] + '" alt=""><div class="product-row__details"><div class="product-row__name">' + esc(p.name) + '</div><div class="product-row__meta">' + esc(meta) + '</div>' + (isPicked ? '<div class="product-row__picked-by">Picked by Shariq</div>' : '') + '</div>' + control + '</li>';
   };
 
-  /* Coupon (15, 16, 17): a drawn glass pass instead of the picture. Same words as before:
-     the heading sits at the top of the card, next to the app name, and the caption on the stub. */
-  const SCISSORS = '<svg class="coupon-card__scissors" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="2.8"/><circle cx="5.5" cy="17.5" r="2.8"/><path d="M7.9 8.3 21 17.5M7.9 15.7 21 6.5"/></svg>';
+  /* Coupon (15, 16, 17): a round seal being clipped out. A scalloped lime seal carries "$3 off",
+     a dashed cut line runs around it with scissors travelling along the line, and the heading and
+     caption sit as plain type next to it, the way an iOS intro screen is laid out. Same words as before.
+     Styled in coupon.css. */
+  const SEAL_PATH = (function () {
+    const N = 18, R = 104, A = 3.6, pts = [];
+    for (let k = 0; k < 216; k++) {
+      const t = k / 216 * Math.PI * 2, r = R + A * Math.cos(N * t);
+      pts.push((r * Math.cos(t)).toFixed(1) + " " + (r * Math.sin(t)).toFixed(1));
+    }
+    return "M" + pts.join("L") + "Z";
+  })();
+  const SEAL_SCISSORS = '<g class="coupon-seal__scissors" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="-6.5" cy="-5.5" r="2.8"/><circle cx="-6.5" cy="5.5" r="2.8"/><path d="M-4.1-3.7 9 5.5M-4.1 3.7 9-5.5"/></g>';
   coupon = function (id) {
     const heading = id === "15" ? "Download offer" : "Your coupon";
     const description = id === "15" ? "Download Algo1 to clip your coupon." : id === "16" ? "Ready to clip" : "For " + (firstName || "Laura");
     return '<figure class="coupon-visual ' + (id === "16" ? "compact" : id === "17" ? "saved" : "") + '">' +
-      '<div class="coupon-card">' +
-        '<div class="coupon-card__main"><div class="coupon-card__head"><span class="coupon-card__brand"><i aria-hidden="true"></i>Algo1</span><span class="coupon-card__overline">' + heading + '</span></div>' +
-        '<div class="coupon-card__value" role="img" aria-label="$3 off"><span class="cur" aria-hidden="true">$</span><span class="num" aria-hidden="true">3</span><span class="off" aria-hidden="true">off</span></div></div>' +
-        '<div class="coupon-card__tear" aria-hidden="true">' + SCISSORS + '</div>' +
-        '<figcaption class="coupon-card__stub">' + esc(description) + '</figcaption>' +
-      '</div></figure>';
+      '<div class="coupon-seal" role="img" aria-label="$3 off">' +
+        '<svg class="coupon-seal__cut" aria-hidden="true" viewBox="-150 -150 300 300"><circle class="coupon-seal__line" r="136" fill="none"/>' +
+          '<g class="coupon-seal__orbit"><g transform="translate(136 0) rotate(90)"><circle class="coupon-seal__gap" r="13"/>' + SEAL_SCISSORS + '</g></g></svg>' +
+        '<svg class="coupon-seal__shape" aria-hidden="true" viewBox="-150 -150 300 300"><defs>' +
+          '<linearGradient id="seal-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9F59C"/><stop offset=".5" stop-color="#A5E471"/><stop offset="1" stop-color="#7FCF4E"/></linearGradient>' +
+          '<linearGradient id="seal-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6F8D6"/></linearGradient>' +
+          '<radialGradient id="seal-gloss" cx=".3" cy=".22" r=".6"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>' +
+          '<g class="coupon-seal__rim"><path d="' + SEAL_PATH + '" fill="url(#seal-rim)"/></g>' +
+          '<path d="' + SEAL_PATH + '" fill="url(#seal-gloss)"/>' +
+          '<circle r="83" fill="url(#seal-face)"/><circle r="83" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="1.2"/>' +
+          '<circle r="75" fill="none" stroke="#006341" stroke-opacity=".16" stroke-width="1" stroke-dasharray="1.5 5" stroke-linecap="round"/></svg>' +
+        '<div class="coupon-seal__shine" aria-hidden="true"></div>' +
+        '<div class="coupon-seal__face" aria-hidden="true"><span class="cur">$</span><span class="num">3</span><span class="off">off</span></div>' +
+        '<div class="coupon-seal__check" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M6 12.5 10.5 17 18.5 7.5"/></svg></div>' +
+      '</div>' +
+      '<figcaption class="coupon-words"><div class="coupon-words__title">' + heading + '</div><div class="coupon-words__text">' + esc(description) + '</div></figcaption>' +
+      '</figure>';
   };
+
+  /* "Clip coupon" (17): the scissors run a lap, the cut line lets go, a tick lands on the seal,
+     and only then does the screen go back to the list, as before. */
+  document.addEventListener("click", function (e) {
+    const b = e.target.closest && e.target.closest('[data-action="clip-coupon"]');
+    if (!b || b.dataset.clipped) return;
+    const fig = document.querySelector(".coupon-visual");
+    if (!fig || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.stopPropagation(); e.preventDefault();
+    b.dataset.clipped = "1";
+    fig.classList.add("is-clipped");
+    setTimeout(function () { b.click(); }, 1500);
+  }, true);
 
   /* Shop complete (21): the same words, set as a glass medallion, the title, and a summary card
      with the two counts and the trip's progress line. Styled in complete.css. */
@@ -1644,8 +1692,17 @@ try {
   };
 
   const baseRender = render;
+  const SEARCH_PAIR = ["10", "10B"];
+  let lastRoute = null, arrivedAt = -1e9;
   render = function (keepScroll = false) {
+    /* Entrance motion plays once, when a screen is arrived at, never on a re-render of the same
+       screen (typing a name, ticking a product). Going between the two Add item screens is not an
+       arrival either: the search sheet is already up. */
+    if (route !== lastRoute && !(SEARCH_PAIR.includes(route) && SEARCH_PAIR.includes(lastRoute))) arrivedAt = performance.now();
+    lastRoute = route;
+    const arrived = performance.now() - arrivedAt < 80;   /* a second render in the same breath (the build's own re-render on load) still counts */
     baseRender(keepScroll);
+    canvas.classList.toggle("is-entering", arrived);
     /* client, 23 Dec 2026: no hint sentence in the store view, and no blurred band where there is no
        bottom button. The fade stays only behind the "Follow on Lock Screen" button. */
     canvas.querySelectorAll(".shopping-hint").forEach(el => el.remove());
@@ -1681,7 +1738,7 @@ try {
     frost: 0,          // blur, 0 to 100. 0 = clear
     splay: 100         // how far in from the edge the bend reaches, 0 to 100
   };
-  var TARGETS = ".lock-screen .live-activity, .hdr-bar, .coupon-card";
+  var TARGETS = ".lock-screen .live-activity, .hdr-bar";
 
   var root = document.documentElement;
   root.style.setProperty("--lg-light-angle", (90 - GLASS.light) + "deg");

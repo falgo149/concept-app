@@ -8,11 +8,11 @@ The original prototype is never edited. `build.py` layers these files on top of 
 | `tweaks.css` | Client feedback of 23 Dec 2026: SF Pro at Regular weight, shorter header bar, dark green progress line, bottom fade, search tiles | Liquid Glass, Edge |
 | `hdr-glass.css` | The header widget as clear lens glass: Shopping live tall and short (white type on the green hero) and the idle household one (dark type on the light hero). Behind the widget is the plain hero colour only, with no wallpaper or animation: a light frost, a tint, and a dark backing for the progress line and live dot, so the list can scroll under the glass | Liquid Glass, Edge |
 | `list-edge.css` | Edge-to-edge list | Edge |
-| `sheet.css` | Bottom sheets to the iOS 26 rules: dim only behind (no blur), floating glass sheet, corner light only, flat 50 pt capsule buttons, name sheet as a floating card above a glass keyboard. Loaded last | all |
+| `sheet.css` | Bottom sheets to the iOS 26 rules: dim only behind (no blur), floating glass sheet, corner light only, flat 50 pt capsule buttons, name sheet as a floating card above a glass keyboard. Also the arrival motion: the sheet rides up on a spring, the dim fades in, the content follows a beat apart. Loaded last | all |
 | `plain-tweaks.css` | Header spacing, one colour system (dark green main buttons, lime only on the green header, pale green for quiet fills and ticks), and the frosted header: green glass that the list scrolls behind | Plain |
 | `glass-lens.js` | The lens glass: the widget's edge bends and colour-splits what is behind it. The `GLASS` block at the top holds the client's Figma Glass settings (light, refraction, depth, dispersion, frost, splay). Works in Chrome and Edge; other browsers show the plain look | all |
 | `lock-wallpaper.css` | Animated lock screen wallpaper and the clear glass Live Activity widget | all |
-| `coupon.css` | Coupon screens (15, 16, 17): the light glass pass with a tear line, soft green light behind it, and flat capsule buttons | all |
+| `coupon.css` | Coupon screens (15, 16, 17): a round lime seal with a dashed cut line and scissors travelling round it, heading and caption as plain type, the clip animation, and flat capsule buttons | all |
 | `complete.css` | Shop complete (21): white page, green medallion with a tick, summary card | all |
 | `demo-data.js` | The 12-item live list, the 20-item idle household list, matching tick circles on both trip views, no hint sentence, and the markup for the coupon card and the Shop complete screen | all |
 | `assets/couponCutout.webp` | Coupon artwork with a transparent background | all |

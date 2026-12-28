@@ -116,3 +116,30 @@
 
 /* full-height search sheet (10, 10B): opaque, anchored to the edges, larger top corners */
 .algo-screen .search-sheet { border-radius: 38px 38px 0 0; }
+
+/* ---------- motion ----------
+   A sheet arrives the way an iOS sheet does: the dim fades in, the sheet rides up from the bottom
+   edge on a spring and settles, and its picture, title and buttons follow a beat apart. The keyboard
+   rides up with it. This plays once on arriving at the screen (the screen gets the class is-entering, set in
+   demo-data.js), not while typing or ticking products. */
+.algo-screen .sheet, .algo-screen .scrim { animation: none; }
+.algo-screen.is-entering .scrim { animation: sheet-dim 360ms ease-out both; }
+.algo-screen.is-entering .sheet { animation: sheet-up 620ms cubic-bezier(.3,1.14,.4,1) both; }
+.algo-screen.is-entering .search-sheet { animation: sheet-up-full 560ms cubic-bezier(.32,.72,0,1) both; }
+.algo-screen.is-entering .keyboard { animation: sheet-up-full 520ms cubic-bezier(.32,.72,0,1) both; }
+.algo-screen.is-entering .sheet > :not(.sheet__handle) { animation: sheet-rise 480ms cubic-bezier(.2,.8,.2,1) both; }
+.algo-screen.is-entering .sheet > .sheet__art { animation-name: sheet-art; animation-duration: 640ms; animation-delay: 140ms; }
+.algo-screen.is-entering .sheet > h1 { animation-delay: 220ms; }
+.algo-screen.is-entering .sheet > p { animation-delay: 270ms; }
+.algo-screen.is-entering .sheet > :is(.stack, .form-label) { animation-delay: 320ms; }
+.algo-screen.is-entering .sheet > .name-field { animation-delay: 350ms; }
+.algo-screen.is-entering .sheet > .pill { animation-delay: 390ms; }
+.algo-screen.is-entering .sheet .stack .pill { animation: sheet-rise 480ms cubic-bezier(.2,.8,.2,1) 360ms both; }
+.algo-screen.is-entering .sheet .stack .pill + .pill { animation-delay: 420ms; }
+@keyframes sheet-up { from { transform: translateY(calc(100% + 30px)); } to { transform: none; } }
+@keyframes sheet-up-full { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-art { from { transform: translateY(18px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .algo-screen.is-entering :is(.scrim, .sheet, .search-sheet, .keyboard, .sheet *) { animation: none; }
+}
